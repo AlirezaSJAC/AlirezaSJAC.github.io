@@ -1,3 +1,4 @@
+
 ---
 layout: page
 title: Projects
@@ -11,8 +12,7 @@ through academic coursework and personal exploration.
 
 ---
 
-
-## McSecurity — Python Password Manager
+## McSecurity – Python Password Manager
 {: #mcsecurity }
 
 **Technologies:** Python, Tkinter, Cryptography,
@@ -29,12 +29,12 @@ use the same encrypted local password vault.
 - Password generation and strength feedback
 - Credential searching, editing and deletion
 - Clipboard auto-clear after 20 seconds
-- Automatic locking after five minutes of inactivity
-- Audit logging for login and locking events
+- Automatic vault locking after five minutes of inactivity
+- Audit logging
 - Automated unit tests
 
 **Source Code:**
-[View GitHub Repository](https://github.com/PolaricksX/PasswordManager)
+[View GitHub Repository](https://github.com/AlirezaSJAC/McSecurity)
 
 ---
 
@@ -56,7 +56,7 @@ events and share photographs with other participants.
 - Cloud-based image storage
 
 **Source Code:**
-[View GitHub Repository](https://github.com/YOUR_USERNAME/EventPhotoSharingApp)
+[View GitHub Repository](https://github.com/AlirezaSJAC/CollageOrganizer)
 
 ---
 
@@ -77,4 +77,4 @@ eight-directional movement and a custom combat system.
 - Knockback and health systems
 
 **Source Code:**
-[View GitHub Repository](https://github.com/YOUR_USERNAME/Webkuza)
+[View GitHub Repository](https://github.com/AlirezaSJAC/Webkuza)
