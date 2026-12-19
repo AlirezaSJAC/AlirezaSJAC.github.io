@@ -618,9 +618,11 @@ function createFaceTexture(title, color, faceNumber) {
 // CUBE CREATION
 // ============================================================
 
+
 function createCube(section, index) {
     const materials = [];
 
+    // Create one material for each of the six cube faces.
     section.faces.forEach((face, faceIndex) => {
         const texture = createFaceTexture(
             face.title,
@@ -628,22 +630,55 @@ function createCube(section, index) {
             faceIndex + 1
         );
 
-        materials.push(
-            new THREE.MeshStandardMaterial({
-                map: texture,
-                roughness: 0.45,
-                metalness: 0.3
-            })
-        );
+        const material = new THREE.MeshStandardMaterial({
+            map: texture,
+            roughness: 0.45,
+            metalness: 0.3,
+            side: THREE.FrontSide
+        });
+
+        materials.push(material);
     });
 
+    // Every cube must have exactly six faces and six materials.
+    if (materials.length !== 6 || materials.some(material => !material)) {
+        throw new Error(
+            `Invalid material array for ${section.title}: expected 6 valid materials, received ${materials.length}.`
+        );
+    }
+
+    // Create the cube geometry.
     const geometry = new THREE.BoxGeometry(
         1.7,
         1.7,
         1.7
     );
 
-    const cube = new THREE.Mesh(geometry, materials);
+    // Explicitly define which material belongs to each face.
+    // Each face of BoxGeometry contains six indices.
+    geometry.clearGroups();
+
+    for (let faceIndex = 0; faceIndex < 6; faceIndex++) {
+        geometry.addGroup(
+            faceIndex * 6,
+            6,
+            faceIndex
+        );
+    }
+
+    // Verify that every geometry group references a valid material.
+    for (const group of geometry.groups) {
+        if (!materials[group.materialIndex]) {
+            throw new Error(
+                `Invalid material index ${group.materialIndex} in ${section.title}.`
+            );
+        }
+    }
+
+    const cube = new THREE.Mesh(
+        geometry,
+        materials
+    );
 
     cube.position.set(...section.position);
 
@@ -665,7 +700,21 @@ function createCube(section, index) {
     return cube;
 }
 
+
 const cubes = sections.map(createCube);
+
+console.log("Portfolio cubes initialized:");
+
+cubes.forEach(cube => {
+    console.log({
+        name: cube.userData.section.title,
+        materials: cube.material.length,
+        geometryGroups: cube.geometry.groups.length,
+        materialIndices: cube.geometry.groups.map(
+            group => group.materialIndex
+        )
+    });
+});
 
 // ============================================================
 // BACKGROUND PARTICLES
@@ -968,7 +1017,22 @@ function updatePointer(event) {
         return;
     }
 
-    const intersections = raycaster.intersectObjects(cubes);
+    const validCubes = cubes.filter(cube => {
+        return (
+            cube.material &&
+            Array.isArray(cube.material) &&
+            cube.material.length === 6 &&
+            cube.material.every(Boolean) &&
+            cube.geometry.groups.every(group =>
+                Boolean(cube.material[group.materialIndex])
+            )
+        );
+    });
+
+    const intersections = raycaster.intersectObjects(
+        validCubes,
+        false
+    );
 
     if (intersections.length > 0) {
         hoveredCube = intersections[0].object;
