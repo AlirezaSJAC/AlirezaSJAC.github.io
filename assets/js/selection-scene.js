@@ -394,12 +394,7 @@ const sections = [
                 content: `
                     <p><strong>Computer Science Technology</strong></p>
 
-                    <p class="placeholder-warning">
-                        TODO: Replace [YOUR COLLEGE] with your
-                        college's actual name.
-                    </p>
-
-                    <p>[YOUR COLLEGE]</p>
+                    <p>John Abbott College</p>
 
                     <p>
                         2023 – Expected graduation: 2027
