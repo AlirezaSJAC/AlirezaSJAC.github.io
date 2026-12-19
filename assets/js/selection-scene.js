@@ -136,6 +136,7 @@ const sections = [
 
         faces: [
             
+
 {
     title: "MCSECURITY",
 
@@ -144,14 +145,14 @@ const sections = [
 
             <p class="project-technologies">
                 Python · Tkinter · Cryptography ·
-                PBKDF2 · Fernet
+                PBKDF2-HMAC-SHA256 · Fernet
             </p>
 
             <p>
-                A Windows password manager with both
-                a graphical interface and a command-line
-                interface. Both use the same encrypted
-                password vault.
+                A Windows password manager featuring
+                both a graphical interface and a
+                command-line interface. Both use the
+                same encrypted local password vault.
             </p>
 
             <p><strong>Key features:</strong></p>
@@ -160,28 +161,21 @@ const sections = [
                 <li>Encrypted local password storage</li>
                 <li>Master password authentication</li>
                 <li>Password generation and strength feedback</li>
-                <li>Credential search, editing and deletion</li>
+                <li>Credential searching, editing and deletion</li>
                 <li>Clipboard auto-clear after 20 seconds</li>
-                <li>Automatic vault locking after inactivity</li>
+                <li>Automatic locking after inactivity</li>
                 <li>Audit logging and automated tests</li>
             </ul>
 
-            <div class="project-image-container">
-                <img
-                    src="/assets/images/projects/mcsecurity.png"
-                    alt="McSecurity password manager application screenshot"
-                    class="project-screenshot"
-                >
-            </div>
-
-            <p class="project-placeholder-note">
-                TODO: Add a screenshot of the McSecurity
-                application.
-            </p>
+            <img
+                src="/assets/images/projects/mcsecurity.png"
+                alt="McSecurity password manager interface"
+                class="project-screenshot"
+            >
 
             <a
                 class="project-repository-link"
-                href="https://github.com/PolaricksX/PasswordManager"
+                href="https://github.com/AlirezaSJAC/McSecurity"
                 target="_blank"
                 rel="noopener noreferrer"
             >
