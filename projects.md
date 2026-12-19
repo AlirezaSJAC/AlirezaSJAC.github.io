@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Projects
-permalink: /projects.html
+permalink: /projects
 ---
 
 # My Projects
