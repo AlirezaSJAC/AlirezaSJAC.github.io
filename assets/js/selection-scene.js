@@ -678,6 +678,28 @@ function createFaceTexture(title, color, faceNumber, content) {
 
     const contentRoot = documentContent.body.firstElementChild;
 
+    // --------------------------------------------------------
+// ADAPTIVE CONTENT SIZE
+// --------------------------------------------------------
+
+const contentText = contentRoot.textContent
+    .replace(/\s+/g, " ")
+    .trim();
+
+const contentLength = contentText.length;
+
+// Shorter faces receive larger text.
+// Longer faces retain the normal text size.
+let contentScale = 1;
+
+if (contentLength < 160) {
+    contentScale = 1.45;
+} else if (contentLength < 260) {
+    contentScale = 1.30;
+} else if (contentLength < 400) {
+    contentScale = 1.15;
+}
+
     const left = 60;
     const right = 964;
     const maxWidth = right - left;
@@ -900,10 +922,9 @@ function createFaceTexture(title, color, faceNumber, content) {
 
             drawWrappedText(node.textContent, {
                 color: textColor,
-                font: "24px Arial",
-                lineHeight: 36
+                font: `${Math.round(24 * contentScale)}px Arial`,
+                lineHeight: Math.round(36 * contentScale)
             });
-
             currentY += 14;
 
             return;
@@ -917,14 +938,14 @@ function createFaceTexture(title, color, faceNumber, content) {
                 }
 
                 drawWrappedText(
-                    `•  ${item.textContent.trim()}`,
-                    {
-                        font: "22px Arial",
-                        color: "#cbd5e1",
-                        lineHeight: 34,
-                        indent: 10
-                    }
-                );
+                `•  ${item.textContent.trim()}`,
+                {
+                    font: `${Math.round(22 * contentScale)}px Arial`,
+                    color: "#cbd5e1",
+                    lineHeight: Math.round(34 * contentScale),
+                    indent: 10
+                }
+            );
 
                 currentY += 5;
             }
@@ -946,9 +967,9 @@ function createFaceTexture(title, color, faceNumber, content) {
             tag === "h3"
         ) {
             drawWrappedText(node.textContent, {
-                font: "bold 28px Arial",
+                font: `bold ${Math.round(28 * contentScale)}px Arial`,
                 color: "#ffffff",
-                lineHeight: 40
+                lineHeight: Math.round(40 * contentScale)
             });
 
             currentY += 10;
