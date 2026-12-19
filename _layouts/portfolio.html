@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+          content="{{ site.description | escape }}">
+
+    <title>{{ site.title | escape }}</title>
+
+    <link rel="stylesheet"
+          href="{{ '/assets/main.css' | relative_url }}">
+</head>
+
+<body class="portfolio-home">
+
+    <main id="scene-container">
+
+        <canvas id="portfolio-canvas"></canvas>
+
+        <div class="scene-overlay">
+
+            <header class="scene-header">
+
+                <div class="scene-brand">
+                    <span class="brand-label">PERSONAL PORTFOLIO</span>
+
+                    <h1>{{ site.title | escape }}</h1>
+                </div>
+
+                <nav class="scene-navigation"
+                     aria-label="Main navigation">
+
+                    <a href="{{ '/' | relative_url }}">HOME</a>
+
+                    <a href="{{ '/projects/' | relative_url }}">
+                        PROJECTS
+                    </a>
+
+                    <a href="{{ '/about/' | relative_url }}">
+                        ABOUT
+                    </a>
+
+                    <a href="{{ '/contact/' | relative_url }}">
+                        CONTACT
+                    </a>
+
+                </nav>
+
+            </header>
+
+            <section class="selection-panel"
+                     aria-live="polite">
+
+                <p class="selection-label">
+                    SELECTED SECTION
+                </p>
+
+                <h2 id="selection-title">
+                    PORTFOLIO
+                </h2>
+
+                <p id="selection-description">
+                    Explore my work and background.
+                </p>
+
+                <a id="enter-link"
+                   href="{{ '/' | relative_url }}">
+                    ENTER
+                </a>
+
+            </section>
+
+            <div class="scene-instructions">
+
+                <p>ARROW KEYS — SELECT</p>
+                <p>ENTER — OPEN</p>
+                <p>MOUSE — INTERACT</p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <nav class="fallback-navigation"
+         aria-label="Alternative navigation">
+
+        <a href="{{ '/' | relative_url }}">Home</a>
+
+        <a href="{{ '/projects/' | relative_url }}">Projects</a>
+
+        <a href="{{ '/about/' | relative_url }}">About</a>
+
+        <a href="{{ '/contact/' | relative_url }}">Contact</a>
+
+    </nav>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"
+        }
+    }
+    </script>
+
+    <script type="module"
+            src="{{ '/assets/js/selection-scene.js' | relative_url }}">
+    </script>
+
+</body>
+</html>
