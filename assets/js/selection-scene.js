@@ -456,7 +456,7 @@ const sections = [
             }
         ]
     },
-            },
+            
             {
                 title: "LANGUAGES",
                 content: `
