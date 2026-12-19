@@ -11,25 +11,30 @@ through academic coursework and personal exploration.
 
 ---
 
-## Asset Tracking System
-{: #asset-tracking }
 
-**Technologies:** C#, ASP.NET MVC, Entity Framework,
-SQL Server, Microsoft Identity.
+## McSecurity — Python Password Manager
+{: #mcsecurity }
 
-An equipment tracking application designed to
-simplify inventory management and equipment lending.
+**Technologies:** Python, Tkinter, Cryptography,
+PBKDF2-HMAC-SHA256, Fernet.
+
+A Windows password manager featuring both a graphical
+interface and a command-line interface. Both interfaces
+use the same encrypted local password vault.
 
 ### Key Features
 
-- Asset and category management
-- User authentication and authorization
-- Reservation management
-- Equipment checkout and returns
-- Database integration
+- Encrypted local password storage
+- Master password authentication
+- Password generation and strength feedback
+- Credential searching, editing and deletion
+- Clipboard auto-clear after 20 seconds
+- Automatic locking after five minutes of inactivity
+- Audit logging for login and locking events
+- Automated unit tests
 
 **Source Code:**
-[View GitHub Repository](https://github.com/YOUR_USERNAME/AssetTrackingSystem)
+[View GitHub Repository](https://github.com/PolaricksX/PasswordManager)
 
 ---
 
