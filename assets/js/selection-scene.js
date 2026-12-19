@@ -135,59 +135,63 @@ const sections = [
         position: [-1.5, 0, 0],
 
         faces: [
-            {
-                title: "ASSET TRACKING SYSTEM",
+            
+{
+    title: "MCSECURITY",
 
-                content: `
-                    <div class="project-content">
+    content: `
+        <div class="project-content">
 
-                        <p class="project-technologies">
-                            C# · ASP.NET MVC · Entity Framework ·
-                            SQL Server · Microsoft Identity
-                        </p>
+            <p class="project-technologies">
+                Python · Tkinter · Cryptography ·
+                PBKDF2 · Fernet
+            </p>
 
-                        <p>
-                            An equipment tracking and lending
-                            application developed for a college
-                            Computer Science department.
-                        </p>
+            <p>
+                A Windows password manager with both
+                a graphical interface and a command-line
+                interface. Both use the same encrypted
+                password vault.
+            </p>
 
-                        <p><strong>Key features:</strong></p>
+            <p><strong>Key features:</strong></p>
 
-                        <ul>
-                            <li>Asset and category management</li>
-                            <li>User authentication and authorization</li>
-                            <li>Reservation management</li>
-                            <li>Equipment checkout and returns</li>
-                            <li>Database integration</li>
-                        </ul>
+            <ul>
+                <li>Encrypted local password storage</li>
+                <li>Master password authentication</li>
+                <li>Password generation and strength feedback</li>
+                <li>Credential search, editing and deletion</li>
+                <li>Clipboard auto-clear after 20 seconds</li>
+                <li>Automatic vault locking after inactivity</li>
+                <li>Audit logging and automated tests</li>
+            </ul>
 
-                        <div class="project-image-container">
-                            <img
-                                src="/assets/images/projects/asset-tracking.png"
-                                alt="Asset Tracking System screenshot"
-                                class="project-screenshot"
-                                onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'project-image-placeholder', textContent: 'SCREENSHOT REQUIRED: Asset Tracking System'}))"
-                            >
-                        </div>
+            <div class="project-image-container">
+                <img
+                    src="/assets/images/projects/mcsecurity.png"
+                    alt="McSecurity password manager application screenshot"
+                    class="project-screenshot"
+                >
+            </div>
 
-                        <p class="project-placeholder-note">
-                            TODO: Replace the screenshot with an
-                            actual application screenshot.
-                        </p>
+            <p class="project-placeholder-note">
+                TODO: Add a screenshot of the McSecurity
+                application.
+            </p>
 
-                        <a
-                            class="project-repository-link"
-                            href="https://github.com/YOUR_USERNAME/AssetTrackingSystem"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            TODO: REPLACE REPOSITORY URL →
-                        </a>
+            <a
+                class="project-repository-link"
+                href="https://github.com/PolaricksX/PasswordManager"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                VIEW SOURCE CODE →
+            </a>
 
-                    </div>
-                `
-            },
+        </div>
+    `
+},
+
 
             {
                 title: "EVENT PHOTO APP",
