@@ -364,6 +364,7 @@ const sections = [
         ]
     },
 
+    
     // ========================================================
     // ABOUT CUBE
     // ========================================================
@@ -398,9 +399,7 @@ const sections = [
                         college's actual name.
                     </p>
 
-                    <p>
-                        [YOUR COLLEGE]
-                    </p>
+                    <p>[YOUR COLLEGE]</p>
 
                     <p>
                         2023 – Expected graduation: 2027
@@ -445,26 +444,20 @@ const sections = [
                 `
             },
             {
-                title: "INTERESTS",
+                title: "INTERESTS & LANGUAGES",
                 content: `
-                    <p>
-                        I am interested in software architecture,
-                        game development, application security
-                        and learning how complex systems work.
-                    </p>
-                `
-            }
-        ]
-    },
-            
-            {
-                title: "LANGUAGES",
-                content: `
+                    <p><strong>Languages:</strong></p>
                     <ul>
                         <li>French – Fluent</li>
                         <li>English – Fluent</li>
                     </ul>
 
+                    <p><strong>Interests:</strong></p>
+                    <p>
+                        I am interested in software architecture,
+                        game development, application security
+                        and learning how complex systems work.
+                    </p>
                     <p>
                         Outside of coursework, I enjoy exploring
                         game development, experimenting with
@@ -475,7 +468,6 @@ const sections = [
             }
         ]
     },
-
     // ========================================================
     // CONTACT CUBE
     // ========================================================
