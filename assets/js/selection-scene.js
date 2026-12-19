@@ -230,7 +230,7 @@ const sections = [
 
                         <a
                             class="project-repository-link"
-                            href="https://github.com/YOUR_USERNAME/EventPhotoSharingApp"
+                            href="https://github.com/AlirezaSJAC/CollageOrganizer"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
@@ -283,7 +283,7 @@ const sections = [
 
                         <a
                             class="project-repository-link"
-                            href="https://github.com/YOUR_USERNAME/Webkuza"
+                            href="https://github.com/AlirezaSJAC/Webkuza"
                             target="_blank"
                             rel="noopener noreferrer"
                         >
