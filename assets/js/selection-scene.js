@@ -634,19 +634,19 @@ function createFogTexture(seed = 1) {
         );
 
         gradient.addColorStop(
-            0,
-            `rgba(185, 205, 225, ${alpha})`
-        );
+    0,
+    `rgba(210, 225, 240, ${alpha})`
+);
 
-        gradient.addColorStop(
-            0.45,
-            `rgba(160, 185, 210, ${alpha * 0.55})`
-        );
+gradient.addColorStop(
+    0.45,
+    `rgba(185, 205, 225, ${alpha * 0.75})`
+);
 
-        gradient.addColorStop(
-            1,
-            "rgba(145, 170, 200, 0)"
-        );
+gradient.addColorStop(
+    1,
+    "rgba(160, 185, 210, 0)"
+);
 
         context.fillStyle = gradient;
 
@@ -684,7 +684,7 @@ function createFogTexture(seed = 1) {
                 45 + random(index + 7) * 75;
 
             const alpha =
-                0.12 + random(index + 8) * 0.12;
+    0.30 + random(index + 8) * 0.20;
 
             // Draw three copies for seamless horizontal wrapping.
             drawCloudPuff(
@@ -779,10 +779,10 @@ function createFogLayer({
 createFogLayer({
     seed: 1,
     y: 1.2,
-    z: -7,
-    width: 34,
-    height: 9,
-    opacity: 0.28,
+    z: -5,
+    width: 38,
+    height: 10,
+    opacity: 0.55,
     speed: 0.006
 });
 
@@ -790,10 +790,10 @@ createFogLayer({
 createFogLayer({
     seed: 2,
     y: -0.2,
-    z: -6,
-    width: 32,
-    height: 7,
-    opacity: 0.22,
+    z: -4.5,
+    width: 36,
+    height: 9,
+    opacity: 0.45,
     speed: 0.011
 });
 
@@ -801,13 +801,12 @@ createFogLayer({
 createFogLayer({
     seed: 3,
     y: -1.1,
-    z: -5,
-    width: 30,
-    height: 6,
-    opacity: 0.16,
+    z: -4,
+    width: 34,
+    height: 8,
+    opacity: 0.35,
     speed: 0.017
 });
-
 
 // ============================================================
 // FLOOR GRID
