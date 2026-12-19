@@ -352,20 +352,33 @@ function animate() {
 
 renderer.setAnimationLoop(animate);
 
-// Cleanup.
-window.addEventListener("pagehide", () => {
+// Pause the animation when leaving the page.
+window.addEventListener("pagehide", event => {
     renderer.setAnimationLoop(null);
+    clock.stop();
 
-    cubes.forEach(cube => {
-        cube.geometry.dispose();
+    // Only dispose resources if the browser is not keeping
+    // this page in its back-forward cache.
+    if (!event.persisted) {
+        cubes.forEach(cube => {
+            cube.geometry.dispose();
 
-        cube.material.forEach(material => {
-            material.map?.dispose();
-            material.dispose();
+            cube.material.forEach(material => {
+                material.map?.dispose();
+                material.dispose();
+            });
         });
-    });
 
-    particleGeometry.dispose();
-    particleMaterial.dispose();
-    renderer.dispose();
+        particleGeometry.dispose();
+        particleMaterial.dispose();
+        renderer.dispose();
+    }
+});
+
+// Resume the animation when returning through browser history.
+window.addEventListener("pageshow", event => {
+    if (event.persisted) {
+        clock.start();
+        renderer.setAnimationLoop(animate);
+    }
 });
