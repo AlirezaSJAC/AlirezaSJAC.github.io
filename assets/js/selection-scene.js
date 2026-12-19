@@ -3,9 +3,8 @@ import * as THREE from "three";
 
 const container = document.getElementById("scene-container");
 const canvas = document.getElementById("portfolio-canvas");
-const urlElement = document.getElementById("portfolio-section-urls");
 
-if (!container || !canvas || !urlElement) {
+if (!container || !canvas) {
     throw new Error("Required portfolio scene elements are missing.");
 }
 
@@ -13,147 +12,501 @@ if (!container || !canvas || !urlElement) {
 // PORTFOLIO CONTENT
 // ============================================================
 
+
 const sections = [
+    // ========================================================
+    // PORTFOLIO CUBE
+    // ========================================================
     {
         title: "PORTFOLIO",
         description: "Explore my work and professional profile.",
-        url: urlElement.dataset.home,
         color: "#2563eb",
         position: [-4.5, 0, 0],
 
         faces: [
             {
                 title: "WELCOME",
-                description: "Welcome to my personal portfolio. This is where you can explore my background, projects and technical interests."
+                content: `
+                    <p>
+                        Welcome to my personal portfolio.
+                        I'm a Computer Science Technology student
+                        interested in software development and
+                        game development.
+                    </p>
+                    <p>
+                        Explore my projects, technical skills,
+                        education and professional interests
+                        through the interactive cubes.
+                    </p>
+                `
             },
             {
                 title: "DEVELOPMENT",
-                description: "I enjoy developing software that combines practical functionality, problem-solving and thoughtful design."
+                content: `
+                    <p>
+                        I enjoy developing software that combines
+                        practical functionality, problem-solving
+                        and thoughtful design.
+                    </p>
+                    <p>
+                        My experience includes backend application
+                        development, database integration,
+                        Android development and browser-based games.
+                    </p>
+                `
             },
             {
                 title: "PROJECTS",
-                description: "Explore applications and games that demonstrate my programming experience and development skills."
+                content: `
+                    <p>
+                        My portfolio includes applications and
+                        games developed through academic work
+                        and personal exploration.
+                    </p>
+                    <p>
+                        Visit the Projects cube to explore three
+                        selected projects, their technologies,
+                        screenshots and source code.
+                    </p>
+                `
             },
             {
                 title: "TECHNOLOGY",
-                description: "My work includes C#, ASP.NET MVC, JavaScript, SQL, Kotlin and other technologies."
+                content: `
+                    <p><strong>Languages:</strong></p>
+                    <ul>
+                        <li>C#</li>
+                        <li>JavaScript</li>
+                        <li>Python</li>
+                        <li>SQL</li>
+                        <li>Kotlin</li>
+                    </ul>
+                    <p><strong>Technologies:</strong></p>
+                    <ul>
+                        <li>ASP.NET MVC</li>
+                        <li>Entity Framework</li>
+                        <li>SQL Server</li>
+                        <li>Jetpack Compose</li>
+                        <li>Firebase</li>
+                    </ul>
+                `
             },
             {
                 title: "APPROACH",
-                description: "I enjoy understanding how systems work, breaking problems into smaller components and building solutions step by step."
+                content: `
+                    <p>
+                        I enjoy understanding how systems work,
+                        breaking problems into smaller components
+                        and building solutions step by step.
+                    </p>
+                    <p>
+                        I particularly enjoy backend functionality,
+                        database-driven applications and
+                        implementing game mechanics.
+                    </p>
+                `
             },
             {
                 title: "GITHUB",
-                description: "Visit my GitHub profile to explore my repositories and source code."
+                content: `
+                    <p>
+                        Explore my repositories to see the source
+                        code behind my projects.
+                    </p>
+                    <p>
+                        <a href="https://github.com/AlirezaSJAC"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Visit my GitHub profile →
+                        </a>
+                    </p>
+                `
             }
         ]
     },
 
+    // ========================================================
+    // PROJECTS CUBE
+    // ========================================================
     {
         title: "PROJECTS",
         description: "Explore my software and game development projects.",
-        url: urlElement.dataset.projects,
         color: "#0891b2",
         position: [-1.5, 0, 0],
 
         faces: [
             {
-                title: "ASSET TRACKING",
-                description: "An ASP.NET MVC application for managing equipment inventory, reservations, checkouts and returns."
+                title: "ASSET TRACKING SYSTEM",
+
+                content: `
+                    <div class="project-content">
+
+                        <p class="project-technologies">
+                            C# · ASP.NET MVC · Entity Framework ·
+                            SQL Server · Microsoft Identity
+                        </p>
+
+                        <p>
+                            An equipment tracking and lending
+                            application developed for a college
+                            Computer Science department.
+                        </p>
+
+                        <p><strong>Key features:</strong></p>
+
+                        <ul>
+                            <li>Asset and category management</li>
+                            <li>User authentication and authorization</li>
+                            <li>Reservation management</li>
+                            <li>Equipment checkout and returns</li>
+                            <li>Database integration</li>
+                        </ul>
+
+                        <div class="project-image-container">
+                            <img
+                                src="/assets/images/projects/asset-tracking.png"
+                                alt="Asset Tracking System screenshot"
+                                class="project-screenshot"
+                                onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'project-image-placeholder', textContent: 'SCREENSHOT REQUIRED: Asset Tracking System'}))"
+                            >
+                        </div>
+
+                        <p class="project-placeholder-note">
+                            TODO: Replace the screenshot with an
+                            actual application screenshot.
+                        </p>
+
+                        <a
+                            class="project-repository-link"
+                            href="https://github.com/YOUR_USERNAME/AssetTrackingSystem"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            TODO: REPLACE REPOSITORY URL →
+                        </a>
+
+                    </div>
+                `
             },
+
             {
                 title: "EVENT PHOTO APP",
-                description: "An Android application built with Kotlin and Jetpack Compose that allows participants to share photographs within events."
+
+                content: `
+                    <div class="project-content">
+
+                        <p class="project-technologies">
+                            Kotlin · Jetpack Compose · Firebase ·
+                            Firestore · Cloudinary
+                        </p>
+
+                        <p>
+                            An Android application that allows
+                            users to create events and share
+                            photographs with other participants.
+                        </p>
+
+                        <p><strong>Key features:</strong></p>
+
+                        <ul>
+                            <li>Event creation and joining</li>
+                            <li>Unique event access codes</li>
+                            <li>Photo uploading</li>
+                            <li>Photo allowance management</li>
+                            <li>Cloud-based image storage</li>
+                        </ul>
+
+                        <div class="project-image-container">
+                            <img
+                                src="/assets/images/projects/event-photo-app.png"
+                                alt="Event Photo App screenshot"
+                                class="project-screenshot"
+                                onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'project-image-placeholder', textContent: 'SCREENSHOT REQUIRED: Event Photo App'}))"
+                            >
+                        </div>
+
+                        <p class="project-placeholder-note">
+                            TODO: Replace the screenshot with an
+                            actual application screenshot.
+                        </p>
+
+                        <a
+                            class="project-repository-link"
+                            href="https://github.com/YOUR_USERNAME/EventPhotoSharingApp"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            TODO: REPLACE REPOSITORY URL →
+                        </a>
+
+                    </div>
+                `
             },
+
             {
                 title: "WEBKUZA",
-                description: "A browser-based 2D fighting game featuring eight-directional movement, animation systems and hitbox-based combat."
+
+                content: `
+                    <div class="project-content">
+
+                        <p class="project-technologies">
+                            JavaScript · HTML Canvas · CSS
+                        </p>
+
+                        <p>
+                            A browser-based 2D fighting game
+                            featuring eight-directional movement
+                            and a custom combat system.
+                        </p>
+
+                        <p><strong>Key features:</strong></p>
+
+                        <ul>
+                            <li>Eight-directional character movement</li>
+                            <li>Animation and movement systems</li>
+                            <li>Hitbox-based combat</li>
+                            <li>Enemy AI</li>
+                            <li>Knockback and health systems</li>
+                        </ul>
+
+                        <div class="project-image-container">
+                            <img
+                                src="/assets/images/projects/webkuza.png"
+                                alt="Webkuza gameplay screenshot"
+                                class="project-screenshot"
+                                onerror="this.replaceWith(Object.assign(document.createElement('div'), {className: 'project-image-placeholder', textContent: 'SCREENSHOT REQUIRED: Webkuza'}))"
+                            >
+                        </div>
+
+                        <p class="project-placeholder-note">
+                            TODO: Replace the screenshot with an
+                            actual gameplay screenshot.
+                        </p>
+
+                        <a
+                            class="project-repository-link"
+                            href="https://github.com/YOUR_USERNAME/Webkuza"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            TODO: REPLACE REPOSITORY URL →
+                        </a>
+
+                    </div>
+                `
             },
+
             {
-                title: "BACKEND",
-                description: "My application development experience includes database integration, CRUD operations, Entity Framework and server-side functionality."
+                title: "BACKEND DEVELOPMENT",
+                content: `
+                    <p>
+                        My application development experience
+                        includes database integration, CRUD
+                        operations, Entity Framework and
+                        server-side functionality.
+                    </p>
+                    <p>
+                        My strongest experience is with
+                        C# and ASP.NET MVC.
+                    </p>
+                `
             },
+
             {
-                title: "GAME SYSTEMS",
-                description: "My game development work explores character movement, combat systems, animation handling, enemy behaviour and collision detection."
-            },
-            {
-                title: "SOURCE CODE",
-                description: "Explore the source code and technical details of my projects through their GitHub repositories."
+                title: "GAME DEVELOPMENT",
+                content: `
+                    <p>
+                        My game development work explores
+                        character movement, combat systems,
+                        animation handling, enemy behaviour
+                        and collision detection.
+                    </p>
+                    <p>
+                        Webkuza is an example of these systems
+                        being combined into a playable browser game.
+                    </p>
+                `
             }
         ]
     },
 
+    // ========================================================
+    // ABOUT CUBE
+    // ========================================================
     {
         title: "ABOUT",
         description: "Learn about my background, education and skills.",
-        url: urlElement.dataset.about,
         color: "#4f46e5",
         position: [1.5, 0, 0],
 
         faces: [
             {
                 title: "INTRODUCTION",
-                description: "I am a Computer Science Technology student with an interest in software development and game development."
+                content: `
+                    <p>
+                        I am a Computer Science Technology student
+                        with an interest in software development.
+                    </p>
+                    <p>
+                        I enjoy working on projects that combine
+                        problem-solving, programming and practical
+                        application development.
+                    </p>
+                `
             },
             {
                 title: "EDUCATION",
-                description: "Computer Science Technology student. Expected graduation: 2027."
+                content: `
+                    <p><strong>Computer Science Technology</strong></p>
+
+                    <p class="placeholder-warning">
+                        TODO: Replace [YOUR COLLEGE] with your
+                        college's actual name.
+                    </p>
+
+                    <p>
+                        [YOUR COLLEGE]
+                    </p>
+
+                    <p>
+                        2023 – Expected graduation: 2027
+                    </p>
+                `
             },
             {
                 title: "PROGRAMMING",
-                description: "My programming experience includes C#, JavaScript, Python and SQL."
+                content: `
+                    <ul>
+                        <li>C#</li>
+                        <li>JavaScript</li>
+                        <li>Python</li>
+                        <li>SQL</li>
+                        <li>Kotlin</li>
+                    </ul>
+                `
             },
             {
                 title: "FRAMEWORKS",
-                description: "I have worked with ASP.NET MVC, Entity Framework, React, Node.js, Jetpack Compose and Firebase."
+                content: `
+                    <ul>
+                        <li>ASP.NET MVC</li>
+                        <li>Entity Framework</li>
+                        <li>React</li>
+                        <li>Node.js</li>
+                        <li>Jetpack Compose</li>
+                        <li>Firebase</li>
+                    </ul>
+                `
             },
             {
                 title: "TOOLS",
-                description: "Tools I have used include Git, GitHub, Visual Studio, Visual Studio Code, Android Studio and SQL Server."
+                content: `
+                    <ul>
+                        <li>Git and GitHub</li>
+                        <li>Visual Studio</li>
+                        <li>Visual Studio Code</li>
+                        <li>Android Studio</li>
+                        <li>SQL Server</li>
+                    </ul>
+                `
             },
             {
                 title: "LANGUAGES",
-                description: "I am fluent in both French and English."
+                content: `
+                    <ul>
+                        <li>French – Fluent</li>
+                        <li>English – Fluent</li>
+                    </ul>
+
+                    <p>
+                        Outside of coursework, I enjoy exploring
+                        game development, experimenting with
+                        software technologies and developing
+                        personal projects.
+                    </p>
+                `
             }
         ]
     },
 
+    // ========================================================
+    // CONTACT CUBE
+    // ========================================================
     {
         title: "CONTACT",
         description: "Find my professional contact information.",
-        url: urlElement.dataset.contact,
         color: "#0d9488",
         position: [4.5, 0, 0],
 
         faces: [
             {
                 title: "GET IN TOUCH",
-                description: "I am interested in connecting with people in software development and technology."
+                content: `
+                    <p>
+                        I'm always interested in connecting with
+                        people in the software development and
+                        technology fields.
+                    </p>
+                `
             },
             {
                 title: "EMAIL",
-                description: "alireza.satvati06@gmail.com"
+                content: `
+                    <p>
+                        <a href="mailto:alireza.satvati06@gmail.com">
+                            alireza.satvati06@gmail.com
+                        </a>
+                    </p>
+                `
             },
             {
                 title: "GITHUB",
-                description: "Explore my repositories and development projects on GitHub: github.com/AlirezaSJAC"
+                content: `
+                    <p>
+                        <a href="https://github.com/AlirezaSJAC"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            github.com/AlirezaSJAC
+                        </a>
+                    </p>
+                `
             },
             {
                 title: "LINKEDIN",
-                description: "Connect with me professionally through my LinkedIn profile."
+                content: `
+                    <p>
+                        <a
+                            href="https://www.linkedin.com/in/alireza-satvati2006/"
+                            target="_blank"
+                            rel="noopener noreferrer">
+                            Visit my LinkedIn profile →
+                        </a>
+                    </p>
+                `
             },
             {
                 title: "COLLABORATION",
-                description: "I am interested in opportunities to learn, contribute and collaborate on software projects."
+                content: `
+                    <p>
+                        I am interested in opportunities to learn,
+                        contribute and collaborate on software
+                        development projects.
+                    </p>
+                `
             },
             {
                 title: "THANK YOU",
-                description: "Thank you for taking the time to explore my portfolio."
+                content: `
+                    <p>
+                        Thank you for taking the time to explore
+                        my portfolio.
+                    </p>
+                `
             }
         ]
     }
 ];
+
 
 // ============================================================
 // SCENE SETUP
@@ -408,10 +761,12 @@ const overviewCameraTarget = new THREE.Vector3(0, 0, 0);
 const closeCameraPosition = new THREE.Vector3(0, 0, 6.3);
 const closeCameraTarget = new THREE.Vector3(0, 0, 0);
 
-const cameraTargetPosition = new THREE.Vector3();
-const cameraTargetLookAt = new THREE.Vector3();
+// The initial camera destination must match the overview position.
+// Otherwise, the animation loop pulls the camera towards (0, 0, 0).
+const cameraTargetPosition = overviewCameraPosition.clone();
+const cameraTargetLookAt = overviewCameraTarget.clone();
 
-const currentLookAt = new THREE.Vector3(0, 0, 0);
+const currentLookAt = overviewCameraTarget.clone();
 
 // Cube face rotations.
 //
@@ -462,12 +817,18 @@ function updateFaceInterface() {
     const section = activeCube.userData.section;
     const face = section.faces[currentFaceIndex];
 
+    // Update the section name.
     detailCategory.textContent = section.title;
-    detailTitle.textContent = face.title;
-    detailDescription.textContent = face.description;
 
+    // Update the current face's title.
+    detailTitle.textContent = face.title;
+
+    // Render the formatted HTML content.
+    detailDescription.innerHTML = face.content;
+
+    // Update the face counter.
     faceCounter.textContent =
-        `FACE ${currentFaceIndex + 1} / 6`;
+        `FACE ${currentFaceIndex + 1} / ${section.faces.length}`;
 
     previousButton.disabled = false;
     nextButton.disabled = false;
@@ -489,10 +850,14 @@ function enterCube(index) {
 
     hoveredCube = null;
 
-    currentFaceIndex = 4;
+    // Always start on the first face when entering a cube.
+    currentFaceIndex = 0;
 
-    // Reset the cube orientation before presenting its first face.
+    // Reset the cube orientation.
     activeCube.rotation.set(0, 0, 0);
+
+    // Rotate towards the first face.
+    targetCubeRotation.copy(faceRotations[currentFaceIndex]);
 
     // Move the selected cube to the center.
     activeCube.position.set(0, 0, 0);
@@ -705,6 +1070,8 @@ function resizeScene() {
     if (!isInsideCube) {
         camera.position.copy(overviewCameraPosition);
         currentLookAt.copy(overviewCameraTarget);
+        cameraTargetPosition.copy(overviewCameraPosition);
+        cameraTargetLookAt.copy(overviewCameraTarget);
     }
 }
 
