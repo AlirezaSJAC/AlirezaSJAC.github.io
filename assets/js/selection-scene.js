@@ -326,6 +326,47 @@ const sections = [
                         being combined into a playable browser game.
                     </p>
                 `
+            },
+
+            {
+                title: "PROJECT LINKS",
+                content: `
+                    <p>
+                        Explore the source code behind my projects
+                        through their GitHub repositories.
+                    </p>
+
+                    <ul>
+                        <li>
+                            <a href="https://github.com/YOUR_USERNAME/AssetTrackingSystem"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Asset Tracking System
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://github.com/YOUR_USERNAME/EventPhotoSharingApp"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Event Photo App
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://github.com/YOUR_USERNAME/Webkuza"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Webkuza
+                            </a>
+                        </li>
+                    </ul>
+
+                    <p class="placeholder-warning">
+                        TODO: Replace the repository URLs with
+                        your actual GitHub repository addresses.
+                    </p>
+                `
             }
         ]
     },
