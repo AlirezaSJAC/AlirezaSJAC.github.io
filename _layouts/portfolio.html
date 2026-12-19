@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -20,17 +21,16 @@
 
     <main id="scene-container">
 
-    <canvas id="portfolio-canvas"></canvas>
+        <canvas id="portfolio-canvas"></canvas>
 
-    {{ content }}
+        {{ content }}
 
-    <div class="scene-overlay">
+        <div class="scene-overlay">
 
             <header class="scene-header">
 
                 <div class="scene-brand">
                     <span class="brand-label">PERSONAL PORTFOLIO</span>
-
                     <h1>{{ site.title | escape }}</h1>
                 </div>
 
@@ -38,49 +38,85 @@
                      aria-label="Main navigation">
 
                     <a href="{{ '/' | relative_url }}">HOME</a>
-
-                    <a href="{{ '/projects/' | relative_url }}">
-                        PROJECTS
-                    </a>
-
-                    <a href="{{ '/about/' | relative_url }}">
-                        ABOUT
-                    </a>
-
-                    <a href="{{ '/contact/' | relative_url }}">
-                        CONTACT
-                    </a>
+                    <a href="{{ '/projects/' | relative_url }}">PROJECTS</a>
+                    <a href="{{ '/about/' | relative_url }}">ABOUT</a>
+                    <a href="{{ '/contact/' | relative_url }}">CONTACT</a>
 
                 </nav>
 
             </header>
 
+            <!-- Main selection interface -->
             <section class="selection-panel"
+                     id="selection-panel"
                      aria-live="polite">
 
-                <p class="selection-label">
-                    SELECTED SECTION
-                </p>
+                <p class="selection-label">SELECTED SECTION</p>
 
-                <h2 id="selection-title">
-                    PORTFOLIO
-                </h2>
+                <h2 id="selection-title">PORTFOLIO</h2>
 
                 <p id="selection-description">
-                    Explore my work and background.
+                    Explore my work and professional profile.
                 </p>
 
-                <a id="enter-link"
-                   href="{{ '/' | relative_url }}">
+                <button id="enter-link" type="button">
                     ENTER
-                </a>
+                </button>
 
             </section>
 
-            <div class="scene-instructions">
+            <!-- Interface displayed after entering a cube -->
+            <section id="cube-detail-panel"
+                     class="cube-detail-panel"
+                     aria-live="polite"
+                     hidden>
 
-                <p>ARROW KEYS — SELECT</p>
-                <p>ENTER — OPEN</p>
+                <div class="detail-heading">
+
+                    <p class="selection-label"
+                       id="detail-category">
+                        PORTFOLIO
+                    </p>
+
+                    <p id="face-counter">
+                        FACE 1 / 6
+                    </p>
+
+                </div>
+
+                <h2 id="detail-title">INTRODUCTION</h2>
+
+                <div id="detail-description">
+                    Explore this section of my portfolio.
+                </div>
+
+                <div class="face-navigation">
+
+                    <button id="previous-face"
+                            type="button">
+                        ← PREVIOUS
+                    </button>
+
+                    <button id="next-face"
+                            type="button">
+                        NEXT →
+                    </button>
+
+                </div>
+
+                <button id="exit-cube"
+                        class="exit-cube-button"
+                        type="button">
+                    ← BACK TO SELECTION
+                </button>
+
+            </section>
+
+            <div class="scene-instructions"
+                 id="scene-instructions">
+
+                <p>ARROW KEYS — SELECT CUBE</p>
+                <p>ENTER — OPEN CUBE</p>
                 <p>MOUSE — INTERACT</p>
 
             </div>
@@ -93,11 +129,8 @@
          aria-label="Alternative navigation">
 
         <a href="{{ '/' | relative_url }}">Home</a>
-
         <a href="{{ '/projects/' | relative_url }}">Projects</a>
-
         <a href="{{ '/about/' | relative_url }}">About</a>
-
         <a href="{{ '/contact/' | relative_url }}">Contact</a>
 
     </nav>
