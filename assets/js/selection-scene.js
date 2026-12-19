@@ -617,6 +617,7 @@ scene.add(grid);
 
 
 
+
 function createFaceTexture(title, color, faceNumber, content) {
     const textureCanvas = document.createElement("canvas");
 
@@ -630,42 +631,8 @@ function createFaceTexture(title, color, faceNumber, content) {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
-    // --------------------------------------------------------
-    // BACKGROUND
-    // --------------------------------------------------------
-
-    context.fillStyle = "#071426";
-    context.fillRect(0, 0, 1024, 1024);
-
-    context.strokeStyle = color;
-    context.lineWidth = 14;
-    context.strokeRect(12, 12, 1000, 1000);
-
-    // --------------------------------------------------------
-    // HEADER
-    // --------------------------------------------------------
-
-    context.fillStyle = color;
-    context.font = "bold 20px Arial";
-    context.textAlign = "left";
-    context.fillText(`SECTION ${faceNumber}`, 55, 75);
-
-    context.fillStyle = "#ffffff";
-    context.font = "bold 38px Arial";
-
-    context.fillText(title, 55, 135, 900);
-
-    context.strokeStyle = color;
-    context.lineWidth = 3;
-
-    context.beginPath();
-    context.moveTo(55, 165);
-    context.lineTo(969, 165);
-    context.stroke();
-
-    // --------------------------------------------------------
-    // CONTENT RENDERING
-    // --------------------------------------------------------
+    // Store clickable link regions for this particular face.
+    texture.userData.linkAreas = [];
 
     const parser = new DOMParser();
 
@@ -676,45 +643,122 @@ function createFaceTexture(title, color, faceNumber, content) {
 
     const contentRoot = documentContent.body.firstElementChild;
 
-    // --------------------------------------------------------
-// ADAPTIVE CONTENT SIZE
-// --------------------------------------------------------
-
-const contentText = contentRoot.textContent
-    .replace(/\s+/g, " ")
-    .trim();
-
-const contentLength = contentText.length;
-
-// Shorter faces receive larger text.
-// Longer faces retain the normal text size.
-let contentScale = 1;
-
-if (contentLength < 160) {
-    contentScale = 1.45;
-} else if (contentLength < 260) {
-    contentScale = 1.30;
-} else if (contentLength < 400) {
-    contentScale = 1.15;
-}
-
     const left = 60;
     const right = 964;
     const maxWidth = right - left;
 
-    let currentY = 210;
-
+    const topLimit = 210;
     const bottomLimit = 960;
 
-    function drawWrappedText(
-        text,
-        options = {}
-    ) {
+    const contentText = contentRoot.textContent
+        .replace(/\s+/g, " ")
+        .trim();
+
+    // Adapt the text size to the amount of content.
+    let contentScale = 1;
+
+    if (contentText.length < 160) {
+        contentScale = 1.35;
+    } else if (contentText.length < 260) {
+        contentScale = 1.20;
+    } else if (contentText.length < 400) {
+        contentScale = 1.10;
+    }
+
+    // --------------------------------------------------------
+    // BACKGROUND IMAGE
+    // --------------------------------------------------------
+
+    // Find the first project screenshot in the face content.
+    const imageElement = contentRoot.querySelector(
+        "img.project-screenshot"
+    );
+
+    let backgroundImage = null;
+
+    function drawBackground() {
+        // Always start with a safe fallback background.
+        context.fillStyle = "#071426";
+        context.fillRect(0, 0, 1024, 1024);
+
+        if (backgroundImage) {
+            const imageWidth = backgroundImage.width;
+            const imageHeight = backgroundImage.height;
+
+            // Cover: crop the image to fill the entire square.
+            const scale = Math.max(
+                1024 / imageWidth,
+                1024 / imageHeight
+            );
+
+            const scaledWidth = imageWidth * scale;
+            const scaledHeight = imageHeight * scale;
+
+            const imageX = (1024 - scaledWidth) / 2;
+            const imageY = (1024 - scaledHeight) / 2;
+
+            context.drawImage(
+                backgroundImage,
+                imageX,
+                imageY,
+                scaledWidth,
+                scaledHeight
+            );
+
+            // Darken the screenshot so foreground text is readable.
+            context.fillStyle = "rgba(3, 10, 24, 0.78)";
+            context.fillRect(0, 0, 1024, 1024);
+
+            // Subtle gradient for additional contrast.
+            const gradient = context.createLinearGradient(
+                0,
+                0,
+                1024,
+                1024
+            );
+
+            gradient.addColorStop(
+                0,
+                "rgba(3, 10, 24, 0.18)"
+            );
+
+            gradient.addColorStop(
+                1,
+                "rgba(3, 10, 24, 0.48)"
+            );
+
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, 1024, 1024);
+        }
+
+        // Add a dark surface even when no screenshot exists.
+        if (!backgroundImage) {
+            const gradient = context.createLinearGradient(
+                0,
+                0,
+                1024,
+                1024
+            );
+
+            gradient.addColorStop(0, "#10213a");
+            gradient.addColorStop(1, "#050914");
+
+            context.fillStyle = gradient;
+            context.fillRect(0, 0, 1024, 1024);
+        }
+    }
+
+    // --------------------------------------------------------
+    // TEXT DRAWING
+    // --------------------------------------------------------
+
+    function drawWrappedText(text, options = {}) {
         const {
-            font = "24px Arial",
+            font = `${Math.round(24 * contentScale)}px Arial`,
             color = "#cbd5e1",
             indent = 0,
-            lineHeight = 36
+            lineHeight = Math.round(36 * contentScale),
+            href = null
         } = options;
 
         context.font = font;
@@ -741,11 +785,19 @@ if (contentLength < 160) {
                     break;
                 }
 
-                context.fillText(
-                    line,
-                    left + indent,
-                    y
-                );
+                const x = left + indent;
+
+                context.fillText(line, x, y);
+
+                if (href) {
+                    texture.userData.linkAreas.push({
+                        x,
+                        y: y - lineHeight + 5,
+                        width: context.measureText(line).width,
+                        height: lineHeight,
+                        href
+                    });
+                }
 
                 line = word;
                 y += lineHeight;
@@ -755,11 +807,19 @@ if (contentLength < 160) {
         }
 
         if (line && y <= bottomLimit) {
-            context.fillText(
-                line,
-                left + indent,
-                y
-            );
+            const x = left + indent;
+
+            context.fillText(line, x, y);
+
+            if (href) {
+                texture.userData.linkAreas.push({
+                    x,
+                    y: y - lineHeight + 5,
+                    width: context.measureText(line).width,
+                    height: lineHeight,
+                    href
+                });
+            }
 
             y += lineHeight;
         }
@@ -768,117 +828,10 @@ if (contentLength < 160) {
     }
 
     // --------------------------------------------------------
-    // IMAGE RENDERING
+    // CONTENT RENDERING
     // --------------------------------------------------------
 
-    function drawProjectImage(imgElement) {
-        const imageY = currentY;
-        const imageHeight = 210;
-        const imageWidth = maxWidth;
-
-        // Draw a placeholder immediately.
-        context.fillStyle = "#0f172a";
-
-        context.fillRect(
-            left,
-            imageY,
-            imageWidth,
-            imageHeight
-        );
-
-        context.strokeStyle = color;
-        context.lineWidth = 2;
-
-        context.strokeRect(
-            left,
-            imageY,
-            imageWidth,
-            imageHeight
-        );
-
-        context.fillStyle = "#fbbf24";
-        context.font = "bold 20px Arial";
-        context.textAlign = "center";
-
-        context.fillText(
-            imgElement.alt || "PROJECT SCREENSHOT",
-            512,
-            imageY + 115,
-            imageWidth - 30
-        );
-
-        context.textAlign = "left";
-
-        // Reserve the image space.
-        currentY += imageHeight + 25;
-
-        const source = imgElement.getAttribute("src");
-
-        if (!source) {
-            return;
-        }
-
-        let imageURL;
-
-        try {
-            imageURL = new URL(source, document.baseURI);
-
-            // Do not draw external images into the WebGL texture.
-            if (imageURL.origin !== window.location.origin) {
-                return;
-            }
-        } catch {
-            return;
-        }
-
-        const image = new Image();
-
-        image.onload = () => {
-            const scale = Math.min(
-                imageWidth / image.width,
-                imageHeight / image.height
-            );
-
-            const width = image.width * scale;
-            const height = image.height * scale;
-
-            const x = left + (imageWidth - width) / 2;
-            const y = imageY + (imageHeight - height) / 2;
-
-            // Draw the image into the original canvas.
-            context.fillStyle = "#0f172a";
-
-            context.fillRect(
-                left,
-                imageY,
-                imageWidth,
-                imageHeight
-            );
-
-            context.drawImage(
-                image,
-                x,
-                y,
-                width,
-                height
-            );
-
-            texture.needsUpdate = true;
-        };
-
-        image.onerror = () => {
-            console.warn(
-                `Screenshot unavailable for ${title}:`,
-                imageURL.href
-            );
-        };
-
-        image.src = imageURL.href;
-    }
-
-    // --------------------------------------------------------
-    // HTML CONTENT PROCESSING
-    // --------------------------------------------------------
+    let currentY = topLimit;
 
     function renderNode(node) {
         if (currentY > bottomLimit) {
@@ -903,28 +856,73 @@ if (contentLength < 160) {
 
         // Paragraphs.
         if (tag === "p") {
-            let textColor = "#cbd5e1";
+            const isTechnologies =
+                node.classList.contains("project-technologies");
 
-            if (
-                node.classList.contains("project-technologies")
-            ) {
-                textColor = "#60a5fa";
+            const textColor = isTechnologies
+                ? "#93c5fd"
+                : "#e2e8f0";
+
+            const fontSize = Math.round(
+                24 * contentScale
+            );
+
+            // Preserve clickable anchors inside paragraphs.
+            if (node.querySelector("a")) {
+                for (const child of node.childNodes) {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        const text = child.textContent.trim();
+
+                        if (text) {
+                            drawWrappedText(text, {
+                                font: `${fontSize}px Arial`,
+                                color: textColor,
+                                lineHeight: Math.round(
+                                    36 * contentScale
+                                )
+                            });
+                        }
+                    } else if (
+                        child.nodeType === Node.ELEMENT_NODE &&
+                        child.tagName.toLowerCase() === "a"
+                    ) {
+                        let href = child.getAttribute("href");
+
+                        try {
+                            href = new URL(
+                                href,
+                                window.location.href
+                            ).href;
+                        } catch {
+                            href = null;
+                        }
+
+                        if (href) {
+                            drawWrappedText(
+                                child.textContent,
+                                {
+                                    font: `bold ${fontSize}px Arial`,
+                                    color: "#60a5fa",
+                                    lineHeight: Math.round(
+                                        36 * contentScale
+                                    ),
+                                    href
+                                }
+                            );
+                        }
+                    }
+                }
+            } else {
+                drawWrappedText(node.textContent, {
+                    color: textColor,
+                    font: `${fontSize}px Arial`,
+                    lineHeight: Math.round(
+                        36 * contentScale
+                    )
+                });
             }
 
-            if (
-                node.classList.contains("placeholder-warning") ||
-                node.classList.contains("project-placeholder-note")
-            ) {
-                textColor = "#fbbf24";
-            }
-
-            drawWrappedText(node.textContent, {
-                color: textColor,
-                font: `${Math.round(24 * contentScale)}px Arial`,
-                lineHeight: Math.round(36 * contentScale)
-            });
             currentY += 14;
-
             return;
         }
 
@@ -936,68 +934,201 @@ if (contentLength < 160) {
                 }
 
                 drawWrappedText(
-                `•  ${item.textContent.trim()}`,
-                {
-                    font: `${Math.round(22 * contentScale)}px Arial`,
-                    color: "#cbd5e1",
-                    lineHeight: Math.round(34 * contentScale),
-                    indent: 10
-                }
-            );
+                    `•  ${item.textContent.trim()}`,
+                    {
+                        font: `${Math.round(
+                            22 * contentScale
+                        )}px Arial`,
+                        color: "#e2e8f0",
+                        lineHeight: Math.round(
+                            34 * contentScale
+                        ),
+                        indent: 10
+                    }
+                );
 
                 currentY += 5;
             }
 
             currentY += 12;
-
             return;
         }
 
-        // Images.
+        // Images are used as backgrounds, not inline elements.
         if (tag === "img") {
-            drawProjectImage(node);
+            return;
+        }
+
+        // Clickable links outside paragraphs.
+        if (tag === "a") {
+            let href = node.getAttribute("href");
+
+            try {
+                href = new URL(
+                    href,
+                    window.location.href
+                ).href;
+            } catch {
+                href = null;
+            }
+
+            if (href) {
+                drawWrappedText(
+                    node.textContent,
+                    {
+                        font: `bold ${Math.round(
+                            24 * contentScale
+                        )}px Arial`,
+                        color: "#60a5fa",
+                        lineHeight: Math.round(
+                            36 * contentScale
+                        ),
+                        href
+                    }
+                );
+            }
+
+            currentY += 12;
             return;
         }
 
         // Headings.
-        if (
-            tag === "h2" ||
-            tag === "h3"
-        ) {
+        if (tag === "h2" || tag === "h3") {
             drawWrappedText(node.textContent, {
-                font: `bold ${Math.round(28 * contentScale)}px Arial`,
+                font: `bold ${Math.round(
+                    28 * contentScale
+                )}px Arial`,
                 color: "#ffffff",
-                lineHeight: Math.round(40 * contentScale)
+                lineHeight: Math.round(
+                    40 * contentScale
+                )
             });
 
             currentY += 10;
-
             return;
         }
 
-        // Other containers, including project-content divs.
+        // Other containers.
         for (const child of node.childNodes) {
             renderNode(child);
         }
     }
 
-    for (const child of contentRoot.childNodes) {
-        renderNode(child);
-    }
+    // --------------------------------------------------------
+    // DRAW THE COMPLETE FACE
+    // --------------------------------------------------------
 
-    // Show a warning if the content exceeds the available face.
-    if (currentY > bottomLimit) {
-        context.fillStyle = "#fbbf24";
-        context.font = "bold 18px Arial";
+    function drawFace() {
+        currentY = topLimit;
+
+        texture.userData.linkAreas = [];
+
+        drawBackground();
+
+        // Face border.
+        context.strokeStyle = color;
+        context.lineWidth = 14;
+        context.strokeRect(12, 12, 1000, 1000);
+
+        // Face number.
+        context.fillStyle = color;
+        context.font = "bold 20px Arial";
+        context.textAlign = "left";
 
         context.fillText(
-            "CONTENT CONTINUES BEYOND THIS FACE",
-            60,
-            975
+            `SECTION ${faceNumber}`,
+            55,
+            75
         );
+
+        // Face title.
+        context.fillStyle = "#ffffff";
+        context.font = "bold 38px Arial";
+
+        context.fillText(
+            title,
+            55,
+            135,
+            900
+        );
+
+        // Separator.
+        context.strokeStyle = color;
+        context.lineWidth = 3;
+
+        context.beginPath();
+        context.moveTo(55, 165);
+        context.lineTo(969, 165);
+        context.stroke();
+
+        // Content.
+        for (const child of contentRoot.childNodes) {
+            renderNode(child);
+        }
+
+        if (currentY > bottomLimit) {
+            context.fillStyle = "#fbbf24";
+            context.font = "bold 18px Arial";
+
+            context.fillText(
+                "CONTENT CONTINUES BEYOND THIS FACE",
+                60,
+                975
+            );
+        }
+
+        texture.needsUpdate = true;
     }
 
-    texture.needsUpdate = true;
+    // Draw immediately using the fallback background.
+    drawFace();
+
+    // --------------------------------------------------------
+    // LOAD OPTIONAL BACKGROUND IMAGE
+    // --------------------------------------------------------
+
+    if (imageElement) {
+        const source = imageElement.getAttribute("src");
+
+        if (source) {
+            try {
+                const imageURL = new URL(
+                    source,
+                    document.baseURI
+                );
+
+                // Only load images from this website.
+                if (
+                    imageURL.origin === window.location.origin
+                ) {
+                    const image = new Image();
+
+                    image.onload = () => {
+                        backgroundImage = image;
+
+                        // Redraw everything over the new background.
+                        drawFace();
+                    };
+
+                    image.onerror = () => {
+                        console.warn(
+                            `Background image unavailable for ${title}:`,
+                            imageURL.href
+                        );
+
+                        // The fallback background is already visible.
+                    };
+
+                    image.src = imageURL.href;
+                }
+            } catch (error) {
+                console.warn(
+                    `Invalid background image for ${title}:`,
+                    error
+                );
+            }
+        }
+    }
 
     return texture;
 }
@@ -1386,6 +1517,54 @@ exitButton.addEventListener("click", exitCube);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
+
+function getFaceLinkAtPointer() {
+    if (!isInsideCube || !activeCube) {
+        return null;
+    }
+
+    const intersections = raycaster.intersectObject(
+        activeCube,
+        false
+    );
+
+    if (intersections.length === 0) {
+        return null;
+    }
+
+    const intersection = intersections[0];
+
+    // Find the material assigned to the clicked cube face.
+    const materialIndex = intersection.face.materialIndex;
+
+    const material = activeCube.material[materialIndex];
+
+    if (!material || !material.map) {
+        return null;
+    }
+
+    const linkAreas = material.map.userData.linkAreas || [];
+
+    if (linkAreas.length === 0) {
+        return null;
+    }
+
+    // Convert the intersection UV coordinates into canvas pixels.
+    const canvasX = intersection.uv.x * 1024;
+    const canvasY = (1 - intersection.uv.y) * 1024;
+
+    // Check whether the clicked position falls inside a link.
+    return linkAreas.find(area => {
+        return (
+            canvasX >= area.x &&
+            canvasX <= area.x + area.width &&
+            canvasY >= area.y &&
+            canvasY <= area.y + area.height
+        );
+    }) || null;
+}
+
+
 function updatePointer(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
@@ -1397,9 +1576,14 @@ function updatePointer(event) {
 
     raycaster.setFromCamera(pointer, camera);
 
-    if (isInsideCube) {
-        return;
-    }
+if (isInsideCube) {
+    const link = getFaceLinkAtPointer();
+
+    renderer.domElement.style.cursor =
+        link ? "pointer" : "default";
+
+    return;
+}
 
     const validCubes = cubes.filter(cube => {
         return (
@@ -1444,16 +1628,34 @@ renderer.domElement.addEventListener(
     }
 );
 
+
 renderer.domElement.addEventListener(
     "pointerdown",
     event => {
         updatePointer(event);
 
-        if (!isInsideCube && hoveredCube) {
+        // When inside a cube, check for a clicked face link.
+        if (isInsideCube) {
+            const link = getFaceLinkAtPointer();
+
+            if (link) {
+                window.open(
+                    link.href,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }
+
+            return;
+        }
+
+        // Normal cube selection in overview mode.
+        if (hoveredCube) {
             enterCube(hoveredCube.userData.index);
         }
     }
 );
+
 
 // ============================================================
 // KEYBOARD NAVIGATION
