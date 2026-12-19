@@ -1,7 +1,7 @@
 ---
 layout: page
 title: Contact
-permalink: /contact.html
+permalink: /contact
 ---
 
 # Contact Me
