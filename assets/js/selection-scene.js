@@ -738,32 +738,26 @@ function createFogLayer({
     width,
     height,
     opacity,
-    speed
+    speed,
+    color = 0x4b8dff,
+    onlyInCube = false
 }) {
     const texture = createFogTexture(seed);
 
     const material = new THREE.MeshBasicMaterial({
         map: texture,
-        color: 0xb8cde2,
+        color,
         transparent: true,
-        opacity,
+        opacity: onlyInCube ? 0 : opacity,
         depthWrite: false,
         side: THREE.DoubleSide
     });
 
-    const geometry = new THREE.PlaneGeometry(
-        width,
-        height
-    );
+    const geometry = new THREE.PlaneGeometry(width, height);
 
-    const fog = new THREE.Mesh(
-        geometry,
-        material
-    );
+    const fog = new THREE.Mesh(geometry, material);
 
     fog.position.set(0, y, z);
-
-    // Keep the fog behind the cubes.
     fog.renderOrder = -1;
 
     scene.add(fog);
@@ -771,11 +765,17 @@ function createFogLayer({
     fogLayers.push({
         mesh: fog,
         texture,
-        speed
+        speed,
+        opacity,
+        onlyInCube
     });
 }
 
-// Far layer: broad, slow-moving clouds.
+// ============================================================
+// BLUE BACKGROUND FOG
+// ============================================================
+
+// Far layer: broad, slow-moving blue clouds.
 createFogLayer({
     seed: 1,
     y: 1.2,
@@ -783,7 +783,8 @@ createFogLayer({
     width: 38,
     height: 10,
     opacity: 0.55,
-    speed: 0.006
+    speed: 0.018,
+    color: 0x397bff
 });
 
 // Middle layer: more visible atmospheric movement.
@@ -794,10 +795,11 @@ createFogLayer({
     width: 36,
     height: 9,
     opacity: 0.45,
-    speed: 0.011
+    speed: 0.033,
+    color: 0x397bff
 });
 
-// Near layer: slightly faster, softer wisps.
+// Near layer: faster-moving blue wisps.
 createFogLayer({
     seed: 3,
     y: -1.1,
@@ -805,7 +807,38 @@ createFogLayer({
     width: 34,
     height: 8,
     opacity: 0.35,
-    speed: 0.017
+    speed: 0.051,
+    color: 0x397bff
+});
+
+// ============================================================
+// CLOSE-UP REDDISH-ORANGE FOG
+// ============================================================
+
+// Broad orange cloud behind the selected cube.
+createFogLayer({
+    seed: 10,
+    y: 0.3,
+    z: -3.2,
+    width: 11,
+    height: 8,
+    opacity: 0.65,
+    speed: 0.025,
+    color: 0xff572e,
+    onlyInCube: true
+});
+
+// Secondary layer for a softer, more atmospheric appearance.
+createFogLayer({
+    seed: 11,
+    y: -0.8,
+    z: -3.5,
+    width: 13,
+    height: 7,
+    opacity: 0.40,
+    speed: 0.038,
+    color: 0xff8a42,
+    onlyInCube: true
 });
 
 // ============================================================
@@ -2026,11 +2059,19 @@ function animate() {
 // --------------------------------------------------------
 
 fogLayers.forEach(layer => {
+    // Move the fog texture towards the right.
     const movement = (elapsed * layer.speed) % 1;
 
-    // Negative texture movement makes the cloud pattern
-    // appear to drift towards the right.
     layer.texture.offset.x = (1 - movement) % 1;
+
+    // Show the orange fog only while inside a cube.
+    const targetOpacity = layer.onlyInCube
+        ? (isInsideCube ? layer.opacity : 0)
+        : layer.opacity;
+
+    // Smoothly fade the fog in and out.
+    layer.mesh.material.opacity +=
+        (targetOpacity - layer.mesh.material.opacity) * 0.04;
 });
     
     renderer.render(scene, camera);
