@@ -618,224 +618,367 @@ scene.add(grid);
 // ============================================================
 
 
+
 function createFaceTexture(title, color, faceNumber, content) {
     const textureCanvas = document.createElement("canvas");
 
-    // Higher resolution makes the text easier to read when zoomed in.
     textureCanvas.width = 1024;
     textureCanvas.height = 1024;
 
     const context = textureCanvas.getContext("2d");
 
-    // Draw a fallback background while the HTML texture loads.
+    const texture = new THREE.CanvasTexture(textureCanvas);
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    // --------------------------------------------------------
+    // BACKGROUND
+    // --------------------------------------------------------
+
     context.fillStyle = "#071426";
     context.fillRect(0, 0, 1024, 1024);
 
     context.strokeStyle = color;
-    context.lineWidth = 16;
+    context.lineWidth = 14;
     context.strokeRect(12, 12, 1000, 1000);
 
-    const texture = new THREE.CanvasTexture(textureCanvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    // --------------------------------------------------------
+    // HEADER
+    // --------------------------------------------------------
 
-    // Put the existing HTML content into a temporary element.
-    const htmlContainer = document.createElement("div");
-    htmlContainer.innerHTML = content;
+    context.fillStyle = color;
+    context.font = "bold 20px Arial";
+    context.textAlign = "left";
+    context.fillText(`SECTION ${faceNumber}`, 55, 75);
 
-    // Remove scripts and event handlers before embedding the HTML.
-    htmlContainer.querySelectorAll(
-        "script, iframe, object, embed"
-    ).forEach(element => element.remove());
+    context.fillStyle = "#ffffff";
+    context.font = "bold 38px Arial";
 
-    htmlContainer.querySelectorAll("*").forEach(element => {
-        [...element.attributes].forEach(attribute => {
-            if (attribute.name.toLowerCase().startsWith("on")) {
-                element.removeAttribute(attribute.name);
+    context.fillText(title, 55, 135, 900);
+
+    context.strokeStyle = color;
+    context.lineWidth = 3;
+
+    context.beginPath();
+    context.moveTo(55, 165);
+    context.lineTo(969, 165);
+    context.stroke();
+
+    // --------------------------------------------------------
+    // CONTENT RENDERING
+    // --------------------------------------------------------
+
+    const parser = new DOMParser();
+
+    const documentContent = parser.parseFromString(
+        `<div>${content}</div>`,
+        "text/html"
+    );
+
+    const contentRoot = documentContent.body.firstElementChild;
+
+    const left = 60;
+    const right = 964;
+    const maxWidth = right - left;
+
+    let currentY = 210;
+
+    const bottomLimit = 960;
+
+    function drawWrappedText(
+        text,
+        options = {}
+    ) {
+        const {
+            font = "24px Arial",
+            color = "#cbd5e1",
+            indent = 0,
+            lineHeight = 36
+        } = options;
+
+        context.font = font;
+        context.fillStyle = color;
+        context.textAlign = "left";
+
+        const words = text.trim().split(/\s+/);
+
+        let line = "";
+        let y = currentY;
+
+        for (const word of words) {
+            const testLine = line
+                ? `${line} ${word}`
+                : word;
+
+            const width = context.measureText(testLine).width;
+
+            if (
+                width > maxWidth - indent &&
+                line !== ""
+            ) {
+                if (y + lineHeight > bottomLimit) {
+                    break;
+                }
+
+                context.fillText(
+                    line,
+                    left + indent,
+                    y
+                );
+
+                line = word;
+                y += lineHeight;
+            } else {
+                line = testLine;
             }
-        });
-    });
-
-    // Resolve image paths relative to the actual website.
-    htmlContainer.querySelectorAll("img").forEach(img => {
-        const source = img.getAttribute("src");
-
-        if (source) {
-            img.src = new URL(source, document.baseURI).href;
         }
-    });
 
-    // Create an SVG containing HTML.
-    // The browser can render this HTML into an image.
-    const svg = `
-        <svg xmlns="http://www.w3.org/2000/svg"
-             xmlns:xhtml="http://www.w3.org/1999/xhtml"
-             width="1024"
-             height="1024">
+        if (line && y <= bottomLimit) {
+            context.fillText(
+                line,
+                left + indent,
+                y
+            );
 
-            <foreignObject x="0" y="0"
-                           width="1024" height="1024">
+            y += lineHeight;
+        }
 
-                <div xmlns="http://www.w3.org/1999/xhtml"
-                     class="face-page">
+        currentY = y;
+    }
 
-                    <style>
-                        * {
-                            box-sizing: border-box;
-                        }
+    // --------------------------------------------------------
+    // IMAGE RENDERING
+    // --------------------------------------------------------
 
-                        .face-page {
-                            width: 1024px;
-                            height: 1024px;
-                            padding: 45px 52px;
-                            overflow: hidden;
-                            background: #071426;
-                            border: 12px solid ${color};
-                            color: #e2e8f0;
-                            font-family: Arial, sans-serif;
-                        }
+    function drawProjectImage(imgElement) {
+        const imageY = currentY;
+        const imageHeight = 210;
+        const imageWidth = maxWidth;
 
-                        .face-header {
-                            height: 125px;
-                            padding-bottom: 20px;
-                            border-bottom: 3px solid ${color};
-                            margin-bottom: 28px;
-                        }
+        // Draw a placeholder immediately.
+        context.fillStyle = "#0f172a";
 
-                        .face-number {
-                            color: ${color};
-                            font-size: 20px;
-                            letter-spacing: 5px;
-                            margin-bottom: 12px;
-                        }
-
-                        .face-title {
-                            color: #ffffff;
-                            font-size: 38px;
-                            font-weight: bold;
-                            letter-spacing: 2px;
-                            line-height: 1.2;
-                        }
-
-                        .face-content {
-                            height: 790px;
-                            overflow: hidden;
-                            font-size: 25px;
-                            line-height: 1.45;
-                        }
-
-                        .face-content p {
-                            margin: 0 0 22px;
-                        }
-
-                        .face-content h2,
-                        .face-content h3,
-                        .face-content strong {
-                            color: #ffffff;
-                        }
-
-                        .face-content h2,
-                        .face-content h3 {
-                            font-size: 28px;
-                            margin: 18px 0;
-                        }
-
-                        .face-content ul {
-                            padding-left: 35px;
-                            margin: 12px 0 25px;
-                        }
-
-                        .face-content li {
-                            margin-bottom: 9px;
-                        }
-
-                        .face-content a {
-                            color: #7dd3fc;
-                            text-decoration: underline;
-                            overflow-wrap: anywhere;
-                        }
-
-                        .project-technologies {
-                            color: #60a5fa;
-                            font-size: 21px;
-                            line-height: 1.4;
-                        }
-
-                        .project-image-container {
-                            width: 100%;
-                            margin: 20px 0;
-                            padding: 8px;
-                            border: 2px solid ${color};
-                            background: #0f172a;
-                        }
-
-                        .project-screenshot {
-                            display: block;
-                            width: 100%;
-                            max-height: 240px;
-                            object-fit: contain;
-                        }
-
-                        .project-image-placeholder {
-                            padding: 35px 15px;
-                            text-align: center;
-                            color: #fbbf24;
-                            font-size: 20px;
-                        }
-
-                        .project-placeholder-note,
-                        .placeholder-warning {
-                            color: #fbbf24;
-                            font-size: 19px;
-                        }
-                    </style>
-
-                    <div class="face-header">
-                        <div class="face-number">
-                            SECTION ${faceNumber}
-                        </div>
-
-                        <div class="face-title">
-                            ${title}
-                        </div>
-                    </div>
-
-                    <div class="face-content">
-                        ${htmlContainer.innerHTML}
-                    </div>
-
-                </div>
-            </foreignObject>
-        </svg>
-    `;
-
-    // Convert the SVG into an image and draw it onto the texture canvas.
-    const blob = new Blob([svg], {
-        type: "image/svg+xml;charset=utf-8"
-    });
-
-    const imageURL = URL.createObjectURL(blob);
-    const image = new Image();
-
-    image.onload = () => {
-        context.clearRect(0, 0, 1024, 1024);
-        context.drawImage(image, 0, 0, 1024, 1024);
-
-        // Tell Three.js that the canvas texture has changed.
-        texture.needsUpdate = true;
-
-        URL.revokeObjectURL(imageURL);
-    };
-
-    image.onerror = () => {
-        console.error(
-            `Could not render texture for face: ${title}`
+        context.fillRect(
+            left,
+            imageY,
+            imageWidth,
+            imageHeight
         );
 
-        URL.revokeObjectURL(imageURL);
-    };
+        context.strokeStyle = color;
+        context.lineWidth = 2;
 
-    image.src = imageURL;
+        context.strokeRect(
+            left,
+            imageY,
+            imageWidth,
+            imageHeight
+        );
+
+        context.fillStyle = "#fbbf24";
+        context.font = "bold 20px Arial";
+        context.textAlign = "center";
+
+        context.fillText(
+            imgElement.alt || "PROJECT SCREENSHOT",
+            512,
+            imageY + 115,
+            imageWidth - 30
+        );
+
+        context.textAlign = "left";
+
+        // Reserve the image space.
+        currentY += imageHeight + 25;
+
+        const source = imgElement.getAttribute("src");
+
+        if (!source) {
+            return;
+        }
+
+        let imageURL;
+
+        try {
+            imageURL = new URL(source, document.baseURI);
+
+            // Do not draw external images into the WebGL texture.
+            if (imageURL.origin !== window.location.origin) {
+                return;
+            }
+        } catch {
+            return;
+        }
+
+        const image = new Image();
+
+        image.onload = () => {
+            const scale = Math.min(
+                imageWidth / image.width,
+                imageHeight / image.height
+            );
+
+            const width = image.width * scale;
+            const height = image.height * scale;
+
+            const x = left + (imageWidth - width) / 2;
+            const y = imageY + (imageHeight - height) / 2;
+
+            // Draw the image into the original canvas.
+            context.fillStyle = "#0f172a";
+
+            context.fillRect(
+                left,
+                imageY,
+                imageWidth,
+                imageHeight
+            );
+
+            context.drawImage(
+                image,
+                x,
+                y,
+                width,
+                height
+            );
+
+            texture.needsUpdate = true;
+        };
+
+        image.onerror = () => {
+            console.warn(
+                `Screenshot unavailable for ${title}:`,
+                imageURL.href
+            );
+        };
+
+        image.src = imageURL.href;
+    }
+
+    // --------------------------------------------------------
+    // HTML CONTENT PROCESSING
+    // --------------------------------------------------------
+
+    function renderNode(node) {
+        if (currentY > bottomLimit) {
+            return;
+        }
+
+        if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent.trim();
+
+            if (text) {
+                drawWrappedText(text);
+            }
+
+            return;
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            return;
+        }
+
+        const tag = node.tagName.toLowerCase();
+
+        // Paragraphs.
+        if (tag === "p") {
+            let textColor = "#cbd5e1";
+
+            if (
+                node.classList.contains("project-technologies")
+            ) {
+                textColor = "#60a5fa";
+            }
+
+            if (
+                node.classList.contains("placeholder-warning") ||
+                node.classList.contains("project-placeholder-note")
+            ) {
+                textColor = "#fbbf24";
+            }
+
+            drawWrappedText(node.textContent, {
+                color: textColor,
+                font: "24px Arial",
+                lineHeight: 36
+            });
+
+            currentY += 14;
+
+            return;
+        }
+
+        // Lists.
+        if (tag === "ul" || tag === "ol") {
+            for (const item of node.children) {
+                if (item.tagName.toLowerCase() !== "li") {
+                    continue;
+                }
+
+                drawWrappedText(
+                    `•  ${item.textContent.trim()}`,
+                    {
+                        font: "22px Arial",
+                        color: "#cbd5e1",
+                        lineHeight: 34,
+                        indent: 10
+                    }
+                );
+
+                currentY += 5;
+            }
+
+            currentY += 12;
+
+            return;
+        }
+
+        // Images.
+        if (tag === "img") {
+            drawProjectImage(node);
+            return;
+        }
+
+        // Headings.
+        if (
+            tag === "h2" ||
+            tag === "h3"
+        ) {
+            drawWrappedText(node.textContent, {
+                font: "bold 28px Arial",
+                color: "#ffffff",
+                lineHeight: 40
+            });
+
+            currentY += 10;
+
+            return;
+        }
+
+        // Other containers, including project-content divs.
+        for (const child of node.childNodes) {
+            renderNode(child);
+        }
+    }
+
+    for (const child of contentRoot.childNodes) {
+        renderNode(child);
+    }
+
+    // Show a warning if the content exceeds the available face.
+    if (currentY > bottomLimit) {
+        context.fillStyle = "#fbbf24";
+        context.font = "bold 18px Arial";
+
+        context.fillText(
+            "CONTENT CONTINUES BEYOND THIS FACE",
+            60,
+            975
+        );
+    }
+
+    texture.needsUpdate = true;
 
     return texture;
 }
