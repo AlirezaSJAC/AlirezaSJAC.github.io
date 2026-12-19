@@ -253,3 +253,127 @@ body:not(.portfolio-home) a {
         text-align: left;
     }
 }
+
+
+/* =========================================
+   3D CUBE DETAIL INTERFACE
+========================================= */
+
+.selection-panel button,
+.face-navigation button,
+.exit-cube-button {
+    font-family: inherit;
+    cursor: pointer;
+    background: rgba(7, 20, 38, 0.9);
+    border: 1px solid #60a5fa;
+    color: #bfdbfe;
+    letter-spacing: 2px;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.selection-panel button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 12px 32px;
+    font-weight: bold;
+    pointer-events: auto;
+}
+
+.selection-panel button:hover,
+.face-navigation button:hover,
+.exit-cube-button:hover {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.cube-detail-panel {
+    position: absolute;
+    left: 5%;
+    bottom: 12%;
+    width: min(430px, 85%);
+    padding: 25px;
+    background: rgba(5, 9, 20, 0.88);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+    box-sizing: border-box;
+}
+
+.cube-detail-panel[hidden] {
+    display: none;
+}
+
+.detail-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+#detail-category {
+    margin: 0;
+    color: #60a5fa;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+}
+
+#face-counter {
+    color: #64748b;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+}
+
+#detail-title {
+    margin: 18px 0;
+    color: #ffffff;
+    font-size: clamp(1.7rem, 3vw, 2.5rem);
+    letter-spacing: 3px;
+}
+
+#detail-description {
+    color: #cbd5e1;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    min-height: 90px;
+}
+
+.face-navigation {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.face-navigation button {
+    padding: 12px 15px;
+    font-size: 0.7rem;
+}
+
+.exit-cube-button {
+    display: block;
+    margin-top: 20px;
+    padding: 10px 14px;
+    font-size: 0.65rem;
+}
+
+@media (max-width: 750px) {
+
+    .cube-detail-panel {
+        left: 5%;
+        bottom: 12%;
+        width: 90%;
+        padding: 18px;
+    }
+
+    #detail-description {
+        min-height: 60px;
+    }
+
+    .face-navigation button {
+        padding: 10px;
+        font-size: 0.6rem;
+    }
+}
