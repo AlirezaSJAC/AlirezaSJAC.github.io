@@ -1,3 +1,4 @@
+
 import * as THREE from "three";
 
 const container = document.getElementById("scene-container");
@@ -8,36 +9,155 @@ if (!container || !canvas || !urlElement) {
     throw new Error("Required portfolio scene elements are missing.");
 }
 
+// ============================================================
+// PORTFOLIO CONTENT
+// ============================================================
+
 const sections = [
     {
         title: "PORTFOLIO",
         description: "Explore my work and professional profile.",
         url: urlElement.dataset.home,
         color: "#2563eb",
-        position: [-4.5, 0, 0]
+        position: [-4.5, 0, 0],
+
+        faces: [
+            {
+                title: "WELCOME",
+                description: "Welcome to my personal portfolio. This is where you can explore my background, projects and technical interests."
+            },
+            {
+                title: "DEVELOPMENT",
+                description: "I enjoy developing software that combines practical functionality, problem-solving and thoughtful design."
+            },
+            {
+                title: "PROJECTS",
+                description: "Explore applications and games that demonstrate my programming experience and development skills."
+            },
+            {
+                title: "TECHNOLOGY",
+                description: "My work includes C#, ASP.NET MVC, JavaScript, SQL, Kotlin and other technologies."
+            },
+            {
+                title: "APPROACH",
+                description: "I enjoy understanding how systems work, breaking problems into smaller components and building solutions step by step."
+            },
+            {
+                title: "GITHUB",
+                description: "Visit my GitHub profile to explore my repositories and source code."
+            }
+        ]
     },
+
     {
         title: "PROJECTS",
         description: "Explore my software and game development projects.",
         url: urlElement.dataset.projects,
         color: "#0891b2",
-        position: [-1.5, 0, 0]
+        position: [-1.5, 0, 0],
+
+        faces: [
+            {
+                title: "ASSET TRACKING",
+                description: "An ASP.NET MVC application for managing equipment inventory, reservations, checkouts and returns."
+            },
+            {
+                title: "EVENT PHOTO APP",
+                description: "An Android application built with Kotlin and Jetpack Compose that allows participants to share photographs within events."
+            },
+            {
+                title: "WEBKUZA",
+                description: "A browser-based 2D fighting game featuring eight-directional movement, animation systems and hitbox-based combat."
+            },
+            {
+                title: "BACKEND",
+                description: "My application development experience includes database integration, CRUD operations, Entity Framework and server-side functionality."
+            },
+            {
+                title: "GAME SYSTEMS",
+                description: "My game development work explores character movement, combat systems, animation handling, enemy behaviour and collision detection."
+            },
+            {
+                title: "SOURCE CODE",
+                description: "Explore the source code and technical details of my projects through their GitHub repositories."
+            }
+        ]
     },
+
     {
         title: "ABOUT",
         description: "Learn about my background, education and skills.",
         url: urlElement.dataset.about,
         color: "#4f46e5",
-        position: [1.5, 0, 0]
+        position: [1.5, 0, 0],
+
+        faces: [
+            {
+                title: "INTRODUCTION",
+                description: "I am a Computer Science Technology student with an interest in software development and game development."
+            },
+            {
+                title: "EDUCATION",
+                description: "Computer Science Technology student. Expected graduation: 2027."
+            },
+            {
+                title: "PROGRAMMING",
+                description: "My programming experience includes C#, JavaScript, Python and SQL."
+            },
+            {
+                title: "FRAMEWORKS",
+                description: "I have worked with ASP.NET MVC, Entity Framework, React, Node.js, Jetpack Compose and Firebase."
+            },
+            {
+                title: "TOOLS",
+                description: "Tools I have used include Git, GitHub, Visual Studio, Visual Studio Code, Android Studio and SQL Server."
+            },
+            {
+                title: "LANGUAGES",
+                description: "I am fluent in both French and English."
+            }
+        ]
     },
+
     {
         title: "CONTACT",
         description: "Find my professional contact information.",
         url: urlElement.dataset.contact,
         color: "#0d9488",
-        position: [4.5, 0, 0]
+        position: [4.5, 0, 0],
+
+        faces: [
+            {
+                title: "GET IN TOUCH",
+                description: "I am interested in connecting with people in software development and technology."
+            },
+            {
+                title: "EMAIL",
+                description: "alireza.satvati06@gmail.com"
+            },
+            {
+                title: "GITHUB",
+                description: "Explore my repositories and development projects on GitHub: github.com/AlirezaSJAC"
+            },
+            {
+                title: "LINKEDIN",
+                description: "Connect with me professionally through my LinkedIn profile."
+            },
+            {
+                title: "COLLABORATION",
+                description: "I am interested in opportunities to learn, contribute and collaborate on software projects."
+            },
+            {
+                title: "THANK YOU",
+                description: "Thank you for taking the time to explore my portfolio."
+            }
+        ]
     }
 ];
+
+// ============================================================
+// SCENE SETUP
+// ============================================================
 
 const scene = new THREE.Scene();
 
@@ -69,6 +189,10 @@ renderer.setSize(
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
+// ============================================================
+// LIGHTING
+// ============================================================
+
 scene.add(
     new THREE.AmbientLight(0xffffff, 1.2)
 );
@@ -81,7 +205,10 @@ const secondaryLight = new THREE.PointLight(0x0891b2, 45);
 secondaryLight.position.set(-6, 2, -3);
 scene.add(secondaryLight);
 
-// Floor grid
+// ============================================================
+// FLOOR GRID
+// ============================================================
+
 const grid = new THREE.GridHelper(
     40,
     40,
@@ -92,7 +219,10 @@ const grid = new THREE.GridHelper(
 grid.position.y = -2;
 scene.add(grid);
 
-// Create a canvas texture for a cube face.
+// ============================================================
+// CUBE FACE TEXTURES
+// ============================================================
+
 function createFaceTexture(title, color, faceNumber) {
     const textureCanvas = document.createElement("canvas");
 
@@ -117,7 +247,7 @@ function createFaceTexture(title, color, faceNumber) {
     context.textBaseline = "middle";
 
     context.fillStyle = "#ffffff";
-    context.font = "bold 42px Arial";
+    context.font = "bold 34px Arial";
     context.fillText(title, 256, 235);
 
     context.fillStyle = color;
@@ -131,15 +261,18 @@ function createFaceTexture(title, color, faceNumber) {
     return texture;
 }
 
-// Create one cube for each portfolio section.
+// ============================================================
+// CUBE CREATION
+// ============================================================
+
 function createCube(section, index) {
     const materials = [];
 
-    for (let face = 0; face < 6; face++) {
+    section.faces.forEach((face, faceIndex) => {
         const texture = createFaceTexture(
-            section.title,
+            face.title,
             section.color,
-            face + 1
+            faceIndex + 1
         );
 
         materials.push(
@@ -149,9 +282,13 @@ function createCube(section, index) {
                 metalness: 0.3
             })
         );
-    }
+    });
 
-    const geometry = new THREE.BoxGeometry(1.7, 1.7, 1.7);
+    const geometry = new THREE.BoxGeometry(
+        1.7,
+        1.7,
+        1.7
+    );
 
     const cube = new THREE.Mesh(geometry, materials);
 
@@ -166,7 +303,8 @@ function createCube(section, index) {
     cube.userData = {
         section,
         index,
-        baseScale: 1
+        originalPosition: new THREE.Vector3(...section.position),
+        originalRotation: cube.rotation.clone()
     };
 
     scene.add(cube);
@@ -176,7 +314,10 @@ function createCube(section, index) {
 
 const cubes = sections.map(createCube);
 
-// Background particles.
+// ============================================================
+// BACKGROUND PARTICLES
+// ============================================================
+
 const particlePositions = [];
 
 for (let i = 0; i < 180; i++) {
@@ -206,30 +347,244 @@ const particles = new THREE.Points(
 
 scene.add(particles);
 
-// Selection interface.
+// ============================================================
+// INTERFACE ELEMENTS
+// ============================================================
+
 const titleElement = document.getElementById("selection-title");
 
 const descriptionElement =
     document.getElementById("selection-description");
 
-const enterLink = document.getElementById("enter-link");
+const enterButton =
+    document.getElementById("enter-link");
+
+const selectionPanel =
+    document.getElementById("selection-panel");
+
+const detailPanel =
+    document.getElementById("cube-detail-panel");
+
+const detailCategory =
+    document.getElementById("detail-category");
+
+const detailTitle =
+    document.getElementById("detail-title");
+
+const detailDescription =
+    document.getElementById("detail-description");
+
+const faceCounter =
+    document.getElementById("face-counter");
+
+const previousButton =
+    document.getElementById("previous-face");
+
+const nextButton =
+    document.getElementById("next-face");
+
+const exitButton =
+    document.getElementById("exit-cube");
+
+const instructions =
+    document.getElementById("scene-instructions");
+
+// ============================================================
+// NAVIGATION STATE
+// ============================================================
 
 let selectedIndex = 0;
 let hoveredCube = null;
 
+let isInsideCube = false;
+let currentFaceIndex = 4;
+
+let activeCube = null;
+
+// Camera destinations.
+const overviewCameraPosition = new THREE.Vector3(0, 3.5, 13);
+const overviewCameraTarget = new THREE.Vector3(0, 0, 0);
+
+const closeCameraPosition = new THREE.Vector3(0, 0, 6.3);
+const closeCameraTarget = new THREE.Vector3(0, 0, 0);
+
+const cameraTargetPosition = new THREE.Vector3();
+const cameraTargetLookAt = new THREE.Vector3();
+
+const currentLookAt = new THREE.Vector3(0, 0, 0);
+
+// Cube face rotations.
+//
+// BoxGeometry material order:
+// 0 = +X
+// 1 = -X
+// 2 = +Y
+// 3 = -Y
+// 4 = +Z
+// 5 = -Z
+
+const faceRotations = [
+    new THREE.Euler(0, -Math.PI / 2, 0),
+    new THREE.Euler(0, Math.PI / 2, 0),
+    new THREE.Euler(Math.PI / 2, 0, 0),
+    new THREE.Euler(-Math.PI / 2, 0, 0),
+    new THREE.Euler(0, 0, 0),
+    new THREE.Euler(0, Math.PI, 0)
+];
+
+const targetCubeRotation = new THREE.Euler();
+
+// ============================================================
+// OVERVIEW SELECTION
+// ============================================================
+
 function selectCube(index) {
-    selectedIndex = (index + cubes.length) % cubes.length;
+    if (isInsideCube) {
+        return;
+    }
+
+    selectedIndex =
+        (index + cubes.length) % cubes.length;
 
     const section = sections[selectedIndex];
 
     titleElement.textContent = section.title;
     descriptionElement.textContent = section.description;
-    enterLink.href = section.url;
 }
 
 selectCube(0);
 
-// Mouse raycasting.
+// ============================================================
+// DETAIL PANEL
+// ============================================================
+
+function updateFaceInterface() {
+    const section = activeCube.userData.section;
+    const face = section.faces[currentFaceIndex];
+
+    detailCategory.textContent = section.title;
+    detailTitle.textContent = face.title;
+    detailDescription.textContent = face.description;
+
+    faceCounter.textContent =
+        `FACE ${currentFaceIndex + 1} / 6`;
+
+    previousButton.disabled = false;
+    nextButton.disabled = false;
+}
+
+// ============================================================
+// ENTER A CUBE
+// ============================================================
+
+function enterCube(index) {
+    if (isInsideCube) {
+        return;
+    }
+
+    selectedIndex = index;
+    activeCube = cubes[selectedIndex];
+
+    isInsideCube = true;
+
+    hoveredCube = null;
+
+    currentFaceIndex = 4;
+
+    // Reset the cube orientation before presenting its first face.
+    activeCube.rotation.set(0, 0, 0);
+
+    // Move the selected cube to the center.
+    activeCube.position.set(0, 0, 0);
+
+    // Reveal the detail interface.
+    selectionPanel.hidden = true;
+    detailPanel.hidden = false;
+
+    instructions.innerHTML = `
+        <p>LEFT / RIGHT — CHANGE FACE</p>
+        <p>ESC — RETURN TO SELECTION</p>
+    `;
+
+    cameraTargetPosition.copy(closeCameraPosition);
+    cameraTargetLookAt.copy(closeCameraTarget);
+
+    updateFaceInterface();
+}
+
+// ============================================================
+// CHANGE CUBE FACE
+// ============================================================
+
+function changeFace(direction) {
+    if (!isInsideCube || !activeCube) {
+        return;
+    }
+
+    currentFaceIndex =
+        (currentFaceIndex + direction + 6) % 6;
+
+    targetCubeRotation.copy(
+        faceRotations[currentFaceIndex]
+    );
+
+    updateFaceInterface();
+}
+
+// ============================================================
+// EXIT CUBE
+// ============================================================
+
+function exitCube() {
+    if (!isInsideCube || !activeCube) {
+        return;
+    }
+
+    isInsideCube = false;
+
+    activeCube = null;
+
+    selectionPanel.hidden = false;
+    detailPanel.hidden = true;
+
+    instructions.innerHTML = `
+        <p>ARROW KEYS — SELECT CUBE</p>
+        <p>ENTER — OPEN CUBE</p>
+        <p>MOUSE — INTERACT</p>
+    `;
+
+    cameraTargetPosition.copy(overviewCameraPosition);
+    cameraTargetLookAt.copy(overviewCameraTarget);
+
+    cubes.forEach(cube => {
+        cube.position.copy(cube.userData.originalPosition);
+        cube.rotation.copy(cube.userData.originalRotation);
+        cube.scale.setScalar(1);
+    });
+}
+
+// ============================================================
+// BUTTON EVENTS
+// ============================================================
+
+enterButton.addEventListener("click", () => {
+    enterCube(selectedIndex);
+});
+
+previousButton.addEventListener("click", () => {
+    changeFace(-1);
+});
+
+nextButton.addEventListener("click", () => {
+    changeFace(1);
+});
+
+exitButton.addEventListener("click", exitCube);
+
+// ============================================================
+// MOUSE RAYCASTING
+// ============================================================
+
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -244,14 +599,22 @@ function updatePointer(event) {
 
     raycaster.setFromCamera(pointer, camera);
 
+    if (isInsideCube) {
+        return;
+    }
+
     const intersections = raycaster.intersectObjects(cubes);
 
     if (intersections.length > 0) {
         hoveredCube = intersections[0].object;
 
         selectCube(hoveredCube.userData.index);
+
+        renderer.domElement.style.cursor = "pointer";
     } else {
         hoveredCube = null;
+
+        renderer.domElement.style.cursor = "default";
     }
 }
 
@@ -264,6 +627,7 @@ renderer.domElement.addEventListener(
     "pointerleave",
     () => {
         hoveredCube = null;
+        renderer.domElement.style.cursor = "default";
     }
 );
 
@@ -272,15 +636,35 @@ renderer.domElement.addEventListener(
     event => {
         updatePointer(event);
 
-        if (hoveredCube) {
-            window.location.href =
-                hoveredCube.userData.section.url;
+        if (!isInsideCube && hoveredCube) {
+            enterCube(hoveredCube.userData.index);
         }
     }
 );
 
-// Keyboard navigation.
+// ============================================================
+// KEYBOARD NAVIGATION
+// ============================================================
+
 window.addEventListener("keydown", event => {
+    if (isInsideCube) {
+        if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+            event.preventDefault();
+            changeFace(1);
+        }
+
+        if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+            event.preventDefault();
+            changeFace(-1);
+        }
+
+        if (event.key === "Escape") {
+            exitCube();
+        }
+
+        return;
+    }
+
     if (
         event.key === "ArrowRight" ||
         event.key === "ArrowDown"
@@ -296,55 +680,117 @@ window.addEventListener("keydown", event => {
     }
 
     if (event.key === "Enter") {
-        window.location.href = sections[selectedIndex].url;
+        enterCube(selectedIndex);
     }
 });
 
-// Responsive camera.
+// ============================================================
+// RESPONSIVE CAMERA
+// ============================================================
+
 function resizeScene() {
     const width = container.clientWidth;
     const height = container.clientHeight;
 
     camera.aspect = width / height;
 
-    if (width < 650) {
-        camera.position.set(0, 4, 19);
-    } else {
-        camera.position.set(0, 3.5, 13);
-    }
-
-    camera.lookAt(0, 0, 0);
-
     camera.updateProjectionMatrix();
 
     renderer.setSize(width, height);
+
+    renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, 2)
+    );
+
+    if (!isInsideCube) {
+        camera.position.copy(overviewCameraPosition);
+        currentLookAt.copy(overviewCameraTarget);
+    }
 }
 
 window.addEventListener("resize", resizeScene);
 
-// Animation.
+// ============================================================
+// ANIMATION
+// ============================================================
+
 const clock = new THREE.Clock();
 
 const temporaryScale = new THREE.Vector3();
 
+const temporaryPosition = new THREE.Vector3();
+
+const temporaryQuaternion = new THREE.Quaternion();
+
 function animate() {
     const elapsed = clock.getElapsedTime();
 
+    // Smoothly move the camera towards its destination.
+    camera.position.lerp(cameraTargetPosition, 0.045);
+
+    currentLookAt.lerp(cameraTargetLookAt, 0.045);
+
+    camera.lookAt(currentLookAt);
+
     cubes.forEach((cube, index) => {
-        cube.rotation.x += 0.002;
-        cube.rotation.y += 0.004;
 
-        cube.position.y =
-            0.2 + Math.sin(elapsed * 1.5 + index) * 0.2;
+        if (isInsideCube) {
 
-        const targetScale =
-            cube === hoveredCube ? 1.2 : 1;
+            if (cube === activeCube) {
 
-        temporaryScale.setScalar(targetScale);
+                // Smoothly rotate the selected cube to its face.
+                temporaryQuaternion.setFromEuler(
+                    targetCubeRotation
+                );
 
-        cube.scale.lerp(temporaryScale, 0.08);
+                cube.quaternion.slerp(
+                    temporaryQuaternion,
+                    0.09
+                );
+
+                cube.position.lerp(
+                    new THREE.Vector3(0, 0, 0),
+                    0.08
+                );
+
+                temporaryScale.setScalar(2.2);
+
+                cube.scale.lerp(
+                    temporaryScale,
+                    0.08
+                );
+
+            } else {
+
+                // Fade and shrink the other cubes.
+                cube.scale.lerp(
+                    new THREE.Vector3(0, 0, 0),
+                    0.08
+                );
+            }
+
+        } else {
+
+            // Original floating cube animation.
+            cube.rotation.x += 0.002;
+            cube.rotation.y += 0.004;
+
+            cube.position.y =
+                0.2 + Math.sin(elapsed * 1.5 + index) * 0.2;
+
+            const targetScale =
+                cube === hoveredCube ? 1.2 : 1;
+
+            temporaryScale.setScalar(targetScale);
+
+            cube.scale.lerp(
+                temporaryScale,
+                0.08
+            );
+        }
     });
 
+    // Keep the background particles moving.
     particles.rotation.y = elapsed * 0.015;
 
     renderer.render(scene, camera);
@@ -352,13 +798,14 @@ function animate() {
 
 renderer.setAnimationLoop(animate);
 
-// Pause the animation when leaving the page.
+// ============================================================
+// CLEANUP AND BROWSER HISTORY RESTORATION
+// ============================================================
+
 window.addEventListener("pagehide", event => {
     renderer.setAnimationLoop(null);
     clock.stop();
 
-    // Only dispose resources if the browser is not keeping
-    // this page in its back-forward cache.
     if (!event.persisted) {
         cubes.forEach(cube => {
             cube.geometry.dispose();
@@ -375,7 +822,6 @@ window.addEventListener("pagehide", event => {
     }
 });
 
-// Resume the animation when returning through browser history.
 window.addEventListener("pageshow", event => {
     if (event.persisted) {
         clock.start();
