@@ -617,43 +617,229 @@ scene.add(grid);
 // CUBE FACE TEXTURES
 // ============================================================
 
-function createFaceTexture(title, color, faceNumber) {
+
+function createFaceTexture(title, color, faceNumber, content) {
     const textureCanvas = document.createElement("canvas");
 
-    textureCanvas.width = 512;
-    textureCanvas.height = 512;
+    // Higher resolution makes the text easier to read when zoomed in.
+    textureCanvas.width = 1024;
+    textureCanvas.height = 1024;
 
     const context = textureCanvas.getContext("2d");
 
+    // Draw a fallback background while the HTML texture loads.
     context.fillStyle = "#071426";
-    context.fillRect(0, 0, 512, 512);
+    context.fillRect(0, 0, 1024, 1024);
 
     context.strokeStyle = color;
-    context.lineWidth = 12;
-    context.strokeRect(12, 12, 488, 488);
-
-    context.fillStyle = color;
-    context.globalAlpha = 0.15;
-    context.fillRect(24, 24, 464, 464);
-    context.globalAlpha = 1;
-
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-
-    context.fillStyle = "#ffffff";
-    context.font = "bold 34px Arial";
-    context.fillText(title, 256, 235);
-
-    context.fillStyle = color;
-    context.font = "24px Arial";
-    context.fillText("SECTION " + faceNumber, 256, 290);
+    context.lineWidth = 16;
+    context.strokeRect(12, 12, 1000, 1000);
 
     const texture = new THREE.CanvasTexture(textureCanvas);
-
     texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    // Put the existing HTML content into a temporary element.
+    const htmlContainer = document.createElement("div");
+    htmlContainer.innerHTML = content;
+
+    // Remove scripts and event handlers before embedding the HTML.
+    htmlContainer.querySelectorAll(
+        "script, iframe, object, embed"
+    ).forEach(element => element.remove());
+
+    htmlContainer.querySelectorAll("*").forEach(element => {
+        [...element.attributes].forEach(attribute => {
+            if (attribute.name.toLowerCase().startsWith("on")) {
+                element.removeAttribute(attribute.name);
+            }
+        });
+    });
+
+    // Resolve image paths relative to the actual website.
+    htmlContainer.querySelectorAll("img").forEach(img => {
+        const source = img.getAttribute("src");
+
+        if (source) {
+            img.src = new URL(source, document.baseURI).href;
+        }
+    });
+
+    // Create an SVG containing HTML.
+    // The browser can render this HTML into an image.
+    const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg"
+             xmlns:xhtml="http://www.w3.org/1999/xhtml"
+             width="1024"
+             height="1024">
+
+            <foreignObject x="0" y="0"
+                           width="1024" height="1024">
+
+                <div xmlns="http://www.w3.org/1999/xhtml"
+                     class="face-page">
+
+                    <style>
+                        * {
+                            box-sizing: border-box;
+                        }
+
+                        .face-page {
+                            width: 1024px;
+                            height: 1024px;
+                            padding: 45px 52px;
+                            overflow: hidden;
+                            background: #071426;
+                            border: 12px solid ${color};
+                            color: #e2e8f0;
+                            font-family: Arial, sans-serif;
+                        }
+
+                        .face-header {
+                            height: 125px;
+                            padding-bottom: 20px;
+                            border-bottom: 3px solid ${color};
+                            margin-bottom: 28px;
+                        }
+
+                        .face-number {
+                            color: ${color};
+                            font-size: 20px;
+                            letter-spacing: 5px;
+                            margin-bottom: 12px;
+                        }
+
+                        .face-title {
+                            color: #ffffff;
+                            font-size: 38px;
+                            font-weight: bold;
+                            letter-spacing: 2px;
+                            line-height: 1.2;
+                        }
+
+                        .face-content {
+                            height: 790px;
+                            overflow: hidden;
+                            font-size: 25px;
+                            line-height: 1.45;
+                        }
+
+                        .face-content p {
+                            margin: 0 0 22px;
+                        }
+
+                        .face-content h2,
+                        .face-content h3,
+                        .face-content strong {
+                            color: #ffffff;
+                        }
+
+                        .face-content h2,
+                        .face-content h3 {
+                            font-size: 28px;
+                            margin: 18px 0;
+                        }
+
+                        .face-content ul {
+                            padding-left: 35px;
+                            margin: 12px 0 25px;
+                        }
+
+                        .face-content li {
+                            margin-bottom: 9px;
+                        }
+
+                        .face-content a {
+                            color: #7dd3fc;
+                            text-decoration: underline;
+                            overflow-wrap: anywhere;
+                        }
+
+                        .project-technologies {
+                            color: #60a5fa;
+                            font-size: 21px;
+                            line-height: 1.4;
+                        }
+
+                        .project-image-container {
+                            width: 100%;
+                            margin: 20px 0;
+                            padding: 8px;
+                            border: 2px solid ${color};
+                            background: #0f172a;
+                        }
+
+                        .project-screenshot {
+                            display: block;
+                            width: 100%;
+                            max-height: 240px;
+                            object-fit: contain;
+                        }
+
+                        .project-image-placeholder {
+                            padding: 35px 15px;
+                            text-align: center;
+                            color: #fbbf24;
+                            font-size: 20px;
+                        }
+
+                        .project-placeholder-note,
+                        .placeholder-warning {
+                            color: #fbbf24;
+                            font-size: 19px;
+                        }
+                    </style>
+
+                    <div class="face-header">
+                        <div class="face-number">
+                            SECTION ${faceNumber}
+                        </div>
+
+                        <div class="face-title">
+                            ${title}
+                        </div>
+                    </div>
+
+                    <div class="face-content">
+                        ${htmlContainer.innerHTML}
+                    </div>
+
+                </div>
+            </foreignObject>
+        </svg>
+    `;
+
+    // Convert the SVG into an image and draw it onto the texture canvas.
+    const blob = new Blob([svg], {
+        type: "image/svg+xml;charset=utf-8"
+    });
+
+    const imageURL = URL.createObjectURL(blob);
+    const image = new Image();
+
+    image.onload = () => {
+        context.clearRect(0, 0, 1024, 1024);
+        context.drawImage(image, 0, 0, 1024, 1024);
+
+        // Tell Three.js that the canvas texture has changed.
+        texture.needsUpdate = true;
+
+        URL.revokeObjectURL(imageURL);
+    };
+
+    image.onerror = () => {
+        console.error(
+            `Could not render texture for face: ${title}`
+        );
+
+        URL.revokeObjectURL(imageURL);
+    };
+
+    image.src = imageURL;
 
     return texture;
 }
+
 
 // ============================================================
 // CUBE CREATION
@@ -668,7 +854,8 @@ function createCube(section, index) {
         const texture = createFaceTexture(
             face.title,
             section.color,
-            faceIndex + 1
+            faceIndex + 1,
+            face.content
         );
 
         const material = new THREE.MeshStandardMaterial({
@@ -903,20 +1090,14 @@ selectCube(0);
 // DETAIL PANEL
 // ============================================================
 
+
 function updateFaceInterface() {
     const section = activeCube.userData.section;
-    const face = section.faces[currentFaceIndex];
 
-    // Update the section name.
+    // Update the cube category.
     detailCategory.textContent = section.title;
 
-    // Update the current face's title.
-    detailTitle.textContent = face.title;
-
-    // Render the formatted HTML content.
-    detailDescription.innerHTML = face.content;
-
-    // Update the face counter.
+    // Update the current face counter.
     faceCounter.textContent =
         `FACE ${currentFaceIndex + 1} / ${section.faces.length}`;
 
