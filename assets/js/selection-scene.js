@@ -1,4 +1,3 @@
-
 import * as THREE from "three";
 
 const container = document.getElementById("scene-container");
@@ -11,7 +10,6 @@ if (!container || !canvas) {
 // ============================================================
 // PORTFOLIO CONTENT
 // ============================================================
-
 
 const sections = [
     // ========================================================
@@ -135,57 +133,54 @@ const sections = [
         position: [-1.5, 0, 0],
 
         faces: [
-            
+            {
+                title: "MCSECURITY",
 
-{
-    title: "MCSECURITY",
+                content: `
+                    <div class="project-content">
 
-    content: `
-        <div class="project-content">
+                        <p class="project-technologies">
+                            Python · Tkinter · Cryptography ·
+                            PBKDF2-HMAC-SHA256 · Fernet
+                        </p>
 
-            <p class="project-technologies">
-                Python · Tkinter · Cryptography ·
-                PBKDF2-HMAC-SHA256 · Fernet
-            </p>
+                        <p>
+                            A Windows password manager featuring
+                            both a graphical interface and a
+                            command-line interface. Both use the
+                            same encrypted local password vault.
+                        </p>
 
-            <p>
-                A Windows password manager featuring
-                both a graphical interface and a
-                command-line interface. Both use the
-                same encrypted local password vault.
-            </p>
+                        <p><strong>Key features:</strong></p>
 
-            <p><strong>Key features:</strong></p>
+                        <ul>
+                            <li>Encrypted local password storage</li>
+                            <li>Master password authentication</li>
+                            <li>Password generation and strength feedback</li>
+                            <li>Credential searching, editing and deletion</li>
+                            <li>Clipboard auto-clear after 20 seconds</li>
+                            <li>Automatic locking after inactivity</li>
+                            <li>Audit logging and automated tests</li>
+                        </ul>
 
-            <ul>
-                <li>Encrypted local password storage</li>
-                <li>Master password authentication</li>
-                <li>Password generation and strength feedback</li>
-                <li>Credential searching, editing and deletion</li>
-                <li>Clipboard auto-clear after 20 seconds</li>
-                <li>Automatic locking after inactivity</li>
-                <li>Audit logging and automated tests</li>
-            </ul>
+                        <img
+                            src="/assets/images/projects/mcsecurity.png"
+                            alt="McSecurity password manager interface"
+                            class="project-screenshot"
+                        >
 
-            <img
-                src="/assets/images/projects/mcsecurity.png"
-                alt="McSecurity password manager interface"
-                class="project-screenshot"
-            >
+                        <a
+                            class="project-repository-link"
+                            href="https://github.com/AlirezaSJAC/McSecurity"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            VIEW SOURCE CODE →
+                        </a>
 
-            <a
-                class="project-repository-link"
-                href="https://github.com/AlirezaSJAC/McSecurity"
-                target="_blank"
-                rel="noopener noreferrer"
-            >
-                VIEW SOURCE CODE →
-            </a>
-
-        </div>
-    `
-},
-
+                    </div>
+                `
+            },
 
             {
                 title: "EVENT PHOTO APP",
@@ -450,6 +445,19 @@ const sections = [
                 `
             },
             {
+                title: "INTERESTS",
+                content: `
+                    <p>
+                        I am interested in software architecture,
+                        game development, application security
+                        and learning how complex systems work.
+                    </p>
+                `
+            }
+        ]
+    },
+            },
+            {
                 title: "LANGUAGES",
                 content: `
                     <ul>
@@ -598,172 +606,147 @@ secondaryLight.position.set(-6, 2, -3);
 scene.add(secondaryLight);
 
 
- // ============================================================
- // PROCEDURAL MOVING FOG
- // ============================================================
+// ============================================================
+// PROCEDURAL MOVING FOG
+// ============================================================
 
-function createFogTexture(seed = 1) {
+// Fog colours are baked directly into the texture. This makes the
+// blue and orange hues reliable instead of depending on material tint.
+function createFogTexture(seed = 1, hexColor = 0x176bff) {
     const fogCanvas = document.createElement("canvas");
-
     fogCanvas.width = 2048;
-    fogCanvas.height = 512;
+    fogCanvas.height = 1024;
 
     const context = fogCanvas.getContext("2d");
+    if (!context) {
+        throw new Error("Could not create the fog texture canvas.");
+    }
 
     const width = fogCanvas.width;
     const height = fogCanvas.height;
 
-    // Simple deterministic random number generator.
-    // This keeps the cloud pattern consistent between runs.
-    function random(index) {
-        const value = Math.sin(index * 127.1 + seed * 311.7) *
-            43758.5453;
+    // Read the hexadecimal RGB channels directly. THREE.Color stores
+    // channel values in linear space, which would darken these values
+    // if they were converted back to 0–255 without an sRGB conversion.
+    const red = (hexColor >> 16) & 255;
+    const green = (hexColor >> 8) & 255;
+    const blue = hexColor & 255;
 
+    function random(index) {
+        const value =
+            Math.sin(index * 127.1 + seed * 311.7) * 43758.5453;
         return value - Math.floor(value);
     }
 
     function drawCloudPuff(x, y, radiusX, radiusY, alpha) {
         context.save();
-
         context.translate(x, y);
         context.scale(radiusX, radiusY);
 
-        const gradient = context.createRadialGradient(
-            0, 0, 0,
-            0, 0, 1
+        const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1);
+        gradient.addColorStop(
+            0,
+            `rgba(${red}, ${green}, ${blue}, ${alpha})`
+        );
+        gradient.addColorStop(
+            0.35,
+            `rgba(${red}, ${green}, ${blue}, ${alpha * 0.72})`
+        );
+        gradient.addColorStop(
+            0.72,
+            `rgba(${red}, ${green}, ${blue}, ${alpha * 0.22})`
+        );
+        gradient.addColorStop(
+            1,
+            `rgba(${red}, ${green}, ${blue}, 0)`
         );
 
-        gradient.addColorStop(
-    0,
-    `rgba(210, 225, 240, ${alpha})`
-);
-
-gradient.addColorStop(
-    0.45,
-    `rgba(185, 205, 225, ${alpha * 0.75})`
-);
-
-gradient.addColorStop(
-    1,
-    "rgba(160, 185, 210, 0)"
-);
-
         context.fillStyle = gradient;
-
         context.beginPath();
         context.arc(0, 0, 1, 0, Math.PI * 2);
         context.fill();
-
         context.restore();
     }
 
-    // Draw overlapping cloud formations.
-    // Duplicate formations at either edge so the texture
-    // can loop without an obvious seam.
-    for (let cluster = 0; cluster < 9; cluster++) {
+    // Broad overlapping formations create a cloud bank rather than
+    // isolated circles. Edge copies make the horizontal texture loop.
+    for (let cluster = 0; cluster < 15; cluster++) {
         const centerX = random(cluster * 10 + 1) * width;
-        const centerY = 100 + random(cluster * 10 + 2) * 310;
-
-        const puffCount = 7 + Math.floor(
-            random(cluster * 10 + 3) * 5
+        const centerY = 170 + random(cluster * 10 + 2) * 680;
+        const puffCount = 8 + Math.floor(
+            random(cluster * 10 + 3) * 7
         );
 
         for (let puff = 0; puff < puffCount; puff++) {
             const index = cluster * 100 + puff;
-
             const x = centerX +
-                (random(index + 4) - 0.5) * 300;
-
+                (random(index + 4) - 0.5) * 430;
             const y = centerY +
-                (random(index + 5) - 0.5) * 150;
-
+                (random(index + 5) - 0.5) * 260;
             const radiusX =
-                100 + random(index + 6) * 150;
-
+                110 + random(index + 6) * 210;
             const radiusY =
-                45 + random(index + 7) * 75;
-
+                55 + random(index + 7) * 125;
             const alpha =
-    0.30 + random(index + 8) * 0.20;
+                0.34 + random(index + 8) * 0.24;
 
-            // Draw three copies for seamless horizontal wrapping.
-            drawCloudPuff(
-                x - width,
-                y,
-                radiusX,
-                radiusY,
-                alpha
-            );
-
-            drawCloudPuff(
-                x,
-                y,
-                radiusX,
-                radiusY,
-                alpha
-            );
-
-            drawCloudPuff(
-                x + width,
-                y,
-                radiusX,
-                radiusY,
-                alpha
-            );
+            drawCloudPuff(x - width, y, radiusX, radiusY, alpha);
+            drawCloudPuff(x, y, radiusX, radiusY, alpha);
+            drawCloudPuff(x + width, y, radiusX, radiusY, alpha);
         }
     }
 
     const texture = new THREE.CanvasTexture(fogCanvas);
-
     texture.colorSpace = THREE.SRGBColorSpace;
-
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.ClampToEdgeWrapping;
-
     texture.minFilter = THREE.LinearFilter;
     texture.magFilter = THREE.LinearFilter;
-
     texture.generateMipmaps = false;
-
     return texture;
 }
-
 
 const fogLayers = [];
 
 function createFogLayer({
     seed,
+    color,
     y,
     z,
     width,
     height,
     opacity,
     speed,
-    color = 0x4b8dff,
     onlyInCube = false
 }) {
-    const texture = createFogTexture(seed);
+    const texture = createFogTexture(seed, color);
 
     const material = new THREE.MeshBasicMaterial({
         map: texture,
-        color,
+        color: 0xffffff,
         transparent: true,
         opacity: onlyInCube ? 0 : opacity,
         depthWrite: false,
-        side: THREE.DoubleSide
+        depthTest: true,
+        side: THREE.DoubleSide,
+        blending: THREE.NormalBlending,
+        fog: false
     });
 
-    const geometry = new THREE.PlaneGeometry(width, height);
+    const fogMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(width, height),
+        material
+    );
 
-    const fog = new THREE.Mesh(geometry, material);
+    fogMesh.position.set(0, y, z);
 
-    fog.position.set(0, y, z);
-    fog.renderOrder = -1;
-
-    scene.add(fog);
+    // Draw transparent fog after opaque objects. Depth testing still
+    // allows the cube to occlude the cloud where they overlap.
+    fogMesh.renderOrder = 2;
+    scene.add(fogMesh);
 
     fogLayers.push({
-        mesh: fog,
+        mesh: fogMesh,
         texture,
         speed,
         opacity,
@@ -775,69 +758,67 @@ function createFogLayer({
 // BLUE BACKGROUND FOG
 // ============================================================
 
-// Far layer: broad, slow-moving blue clouds.
 createFogLayer({
     seed: 1,
-    y: 1.2,
-    z: -5,
-    width: 38,
-    height: 10,
-    opacity: 0.55,
-    speed: 0.018,
-    color: 0x397bff
+    color: 0x176bff,
+    y: 1.0,
+    z: -6.0,
+    width: 42,
+    height: 13,
+    opacity: 0.78,
+    speed: 0.035
 });
 
-// Middle layer: more visible atmospheric movement.
 createFogLayer({
     seed: 2,
-    y: -0.2,
-    z: -4.5,
-    width: 36,
-    height: 9,
-    opacity: 0.45,
-    speed: 0.033,
-    color: 0x397bff
+    color: 0x238bff,
+    y: -0.4,
+    z: -5.4,
+    width: 40,
+    height: 11,
+    opacity: 0.62,
+    speed: 0.055
 });
 
-// Near layer: faster-moving blue wisps.
 createFogLayer({
     seed: 3,
-    y: -1.1,
-    z: -4,
-    width: 34,
-    height: 8,
-    opacity: 0.35,
-    speed: 0.051,
-    color: 0x397bff
+    color: 0x315dff,
+    y: -1.4,
+    z: -4.8,
+    width: 38,
+    height: 9,
+    opacity: 0.48,
+    speed: 0.078
 });
 
 // ============================================================
 // CLOSE-UP REDDISH-ORANGE FOG
 // ============================================================
 
-// Broad orange cloud behind the selected cube.
+// These planes are behind the cube's rear surface. The cube's depth
+// buffer hides the cloud where the cube covers it, leaving a halo
+// of orange mist visible around the cube's silhouette.
 createFogLayer({
     seed: 10,
-    y: 0.3,
-    z: -3.2,
-    width: 11,
-    height: 8,
-    opacity: 0.65,
-    speed: 0.025,
-    color: 0xff572e,
+    color: 0xff3f19,
+    y: 0,
+    z: -2.15,
+    width: 19,
+    height: 13,
+    opacity: 0.92,
+    speed: 0.045,
     onlyInCube: true
 });
 
-// Secondary layer for a softer, more atmospheric appearance.
 createFogLayer({
     seed: 11,
-    y: -0.8,
-    z: -3.5,
-    width: 13,
-    height: 7,
-    opacity: 0.40,
-    speed: 0.038,
-    color: 0xff8a42,
+    color: 0xff8a28,
+    y: -0.55,
+    z: -2.05,
+    width: 17,
+    height: 11,
+    opacity: 0.68,
+    speed: 0.068,
     onlyInCube: true
 });
 
@@ -858,9 +839,6 @@ scene.add(grid);
 // ============================================================
 // CUBE FACE TEXTURES
 // ============================================================
-
-
-
 
 function createFaceTexture(title, color, faceNumber, content) {
     const textureCanvas = document.createElement("canvas");
@@ -924,7 +902,6 @@ function createFaceTexture(title, color, faceNumber, content) {
         // Always start with a safe fallback background.
         context.fillStyle = "#071426";
         context.fillRect(0, 0, 1024, 1024);
-
         if (backgroundImage) {
             const imageWidth = backgroundImage.width;
             const imageHeight = backgroundImage.height;
@@ -1377,11 +1354,9 @@ function createFaceTexture(title, color, faceNumber, content) {
     return texture;
 }
 
-
 // ============================================================
 // CUBE CREATION
 // ============================================================
-
 
 function createCube(section, index) {
     const materials = [];
@@ -1464,7 +1439,6 @@ function createCube(section, index) {
 
     return cube;
 }
-
 
 const cubes = sections.map(createCube);
 
@@ -1627,7 +1601,6 @@ selectCube(0);
 // DETAIL PANEL
 // ============================================================
 
-
 function updateFaceInterface() {
     const section = activeCube.userData.section;
 
@@ -1761,7 +1734,6 @@ exitButton.addEventListener("click", exitCube);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-
 function getFaceLinkAtPointer() {
     if (!isInsideCube || !activeCube) {
         return null;
@@ -1808,7 +1780,6 @@ function getFaceLinkAtPointer() {
     }) || null;
 }
 
-
 function updatePointer(event) {
     const rect = renderer.domElement.getBoundingClientRect();
 
@@ -1820,14 +1791,14 @@ function updatePointer(event) {
 
     raycaster.setFromCamera(pointer, camera);
 
-if (isInsideCube) {
-    const link = getFaceLinkAtPointer();
+    if (isInsideCube) {
+        const link = getFaceLinkAtPointer();
 
-    renderer.domElement.style.cursor =
-        link ? "pointer" : "default";
+        renderer.domElement.style.cursor =
+            link ? "pointer" : "default";
 
-    return;
-}
+        return;
+    }
 
     const validCubes = cubes.filter(cube => {
         return (
@@ -1871,7 +1842,6 @@ renderer.domElement.addEventListener(
         renderer.domElement.style.cursor = "default";
     }
 );
-
 
 renderer.domElement.addEventListener(
     "pointerdown",
@@ -2055,25 +2025,23 @@ function animate() {
     particles.rotation.y = elapsed * 0.015;
 
     // --------------------------------------------------------
-// MOVE THE FOG FROM LEFT TO RIGHT
-// --------------------------------------------------------
+    // MOVE THE FOG FROM LEFT TO RIGHT
+    // --------------------------------------------------------
 
-fogLayers.forEach(layer => {
-    // Move the fog texture towards the right.
-    const movement = (elapsed * layer.speed) % 1;
+    fogLayers.forEach(layer => {
+        // This offset direction makes the cloud pattern drift right.
+        const movement = (elapsed * layer.speed) % 1;
+        layer.texture.offset.x = (1 - movement) % 1;
 
-    layer.texture.offset.x = (1 - movement) % 1;
+        const targetOpacity = layer.onlyInCube
+            ? (isInsideCube ? layer.opacity : 0)
+            : layer.opacity;
 
-    // Show the orange fog only while inside a cube.
-    const targetOpacity = layer.onlyInCube
-        ? (isInsideCube ? layer.opacity : 0)
-        : layer.opacity;
+        // Fade the orange cloud in on entry and out on exit.
+        layer.mesh.material.opacity +=
+            (targetOpacity - layer.mesh.material.opacity) * 0.055;
+    });
 
-    // Smoothly fade the fog in and out.
-    layer.mesh.material.opacity +=
-        (targetOpacity - layer.mesh.material.opacity) * 0.04;
-});
-    
     renderer.render(scene, camera);
 }
 
