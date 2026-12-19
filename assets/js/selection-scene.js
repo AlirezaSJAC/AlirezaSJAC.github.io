@@ -597,6 +597,218 @@ const secondaryLight = new THREE.PointLight(0x0891b2, 45);
 secondaryLight.position.set(-6, 2, -3);
 scene.add(secondaryLight);
 
+
+ // ============================================================
+ // PROCEDURAL MOVING FOG
+ // ============================================================
+
+function createFogTexture(seed = 1) {
+    const fogCanvas = document.createElement("canvas");
+
+    fogCanvas.width = 2048;
+    fogCanvas.height = 512;
+
+    const context = fogCanvas.getContext("2d");
+
+    const width = fogCanvas.width;
+    const height = fogCanvas.height;
+
+    // Simple deterministic random number generator.
+    // This keeps the cloud pattern consistent between runs.
+    function random(index) {
+        const value = Math.sin(index * 127.1 + seed * 311.7) *
+            43758.5453;
+
+        return value - Math.floor(value);
+    }
+
+    function drawCloudPuff(x, y, radiusX, radiusY, alpha) {
+        context.save();
+
+        context.translate(x, y);
+        context.scale(radiusX, radiusY);
+
+        const gradient = context.createRadialGradient(
+            0, 0, 0,
+            0, 0, 1
+        );
+
+        gradient.addColorStop(
+            0,
+            `rgba(185, 205, 225, ${alpha})`
+        );
+
+        gradient.addColorStop(
+            0.45,
+            `rgba(160, 185, 210, ${alpha * 0.55})`
+        );
+
+        gradient.addColorStop(
+            1,
+            "rgba(145, 170, 200, 0)"
+        );
+
+        context.fillStyle = gradient;
+
+        context.beginPath();
+        context.arc(0, 0, 1, 0, Math.PI * 2);
+        context.fill();
+
+        context.restore();
+    }
+
+    // Draw overlapping cloud formations.
+    // Duplicate formations at either edge so the texture
+    // can loop without an obvious seam.
+    for (let cluster = 0; cluster < 9; cluster++) {
+        const centerX = random(cluster * 10 + 1) * width;
+        const centerY = 100 + random(cluster * 10 + 2) * 310;
+
+        const puffCount = 7 + Math.floor(
+            random(cluster * 10 + 3) * 5
+        );
+
+        for (let puff = 0; puff < puffCount; puff++) {
+            const index = cluster * 100 + puff;
+
+            const x = centerX +
+                (random(index + 4) - 0.5) * 300;
+
+            const y = centerY +
+                (random(index + 5) - 0.5) * 150;
+
+            const radiusX =
+                100 + random(index + 6) * 150;
+
+            const radiusY =
+                45 + random(index + 7) * 75;
+
+            const alpha =
+                0.12 + random(index + 8) * 0.12;
+
+            // Draw three copies for seamless horizontal wrapping.
+            drawCloudPuff(
+                x - width,
+                y,
+                radiusX,
+                radiusY,
+                alpha
+            );
+
+            drawCloudPuff(
+                x,
+                y,
+                radiusX,
+                radiusY,
+                alpha
+            );
+
+            drawCloudPuff(
+                x + width,
+                y,
+                radiusX,
+                radiusY,
+                alpha
+            );
+        }
+    }
+
+    const texture = new THREE.CanvasTexture(fogCanvas);
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.ClampToEdgeWrapping;
+
+    texture.minFilter = THREE.LinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+
+    texture.generateMipmaps = false;
+
+    return texture;
+}
+
+
+const fogLayers = [];
+
+function createFogLayer({
+    seed,
+    y,
+    z,
+    width,
+    height,
+    opacity,
+    speed
+}) {
+    const texture = createFogTexture(seed);
+
+    const material = new THREE.MeshBasicMaterial({
+        map: texture,
+        color: 0xb8cde2,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        side: THREE.DoubleSide
+    });
+
+    const geometry = new THREE.PlaneGeometry(
+        width,
+        height
+    );
+
+    const fog = new THREE.Mesh(
+        geometry,
+        material
+    );
+
+    fog.position.set(0, y, z);
+
+    // Keep the fog behind the cubes.
+    fog.renderOrder = -1;
+
+    scene.add(fog);
+
+    fogLayers.push({
+        mesh: fog,
+        texture,
+        speed
+    });
+}
+
+// Far layer: broad, slow-moving clouds.
+createFogLayer({
+    seed: 1,
+    y: 1.2,
+    z: -7,
+    width: 34,
+    height: 9,
+    opacity: 0.28,
+    speed: 0.006
+});
+
+// Middle layer: more visible atmospheric movement.
+createFogLayer({
+    seed: 2,
+    y: -0.2,
+    z: -6,
+    width: 32,
+    height: 7,
+    opacity: 0.22,
+    speed: 0.011
+});
+
+// Near layer: slightly faster, softer wisps.
+createFogLayer({
+    seed: 3,
+    y: -1.1,
+    z: -5,
+    width: 30,
+    height: 6,
+    opacity: 0.16,
+    speed: 0.017
+});
+
+
 // ============================================================
 // FLOOR GRID
 // ============================================================
@@ -1810,6 +2022,18 @@ function animate() {
     // Keep the background particles moving.
     particles.rotation.y = elapsed * 0.015;
 
+    // --------------------------------------------------------
+// MOVE THE FOG FROM LEFT TO RIGHT
+// --------------------------------------------------------
+
+fogLayers.forEach(layer => {
+    const movement = (elapsed * layer.speed) % 1;
+
+    // Negative texture movement makes the cloud pattern
+    // appear to drift towards the right.
+    layer.texture.offset.x = (1 - movement) % 1;
+});
+    
     renderer.render(scene, camera);
 }
 
