@@ -706,7 +706,7 @@ function createFaceTexture(title, color, faceNumber, content) {
             );
 
             // Darken the screenshot so foreground text is readable.
-            context.fillStyle = "rgba(3, 10, 24, 0.78)";
+            context.fillStyle = "rgba(3, 10, 24, 0.5)";
             context.fillRect(0, 0, 1024, 1024);
 
             // Subtle gradient for additional contrast.
